@@ -30,6 +30,14 @@ npm install
 npm run comptes-demo
 ```
 
+Enfin le compte MySQL de l'API, limité à la lecture et à l'écriture dans `gsb` : copier `backend/.env.example` en `backend/.env`, choisir `DB_PASSWORD`, puis :
+
+```powershell
+npm run compte-api
+```
+
+Conseillé : dans `my.ini`, sous `[mysqld]`, ajouter `bind-address=127.0.0.1` et `mysqlx-bind-address=127.0.0.1` pour que MySQL ne soit joignable que depuis ce PC.
+
 ## Sauvegarder (NF13)
 
 ```powershell

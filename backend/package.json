@@ -6,7 +6,8 @@
   "scripts": {
     "comptes-demo": "node scripts/creer-comptes-demo.js",
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "start": "node --env-file-if-exists=.env src/server.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "compte-api": "node --env-file=.env scripts/creer-compte-api.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
