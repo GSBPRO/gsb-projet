@@ -1,5 +1,8 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
+import { deleteOldLogs } from './config/logger.js';
+
+deleteOldLogs();
 
 app.listen(env.port, env.host, (error) => {
   // Express 5 transmet ici les erreurs de démarrage, par exemple un port déjà utilisé.

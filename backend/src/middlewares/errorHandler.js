@@ -1,3 +1,4 @@
+import { logError } from '../config/logger.js';
 import { HttpError } from '../errors/HttpError.js';
 
 // Traduit les erreurs d'Express (avant nos contrôleurs) en erreurs au message clair.
@@ -24,8 +25,8 @@ export function errorHandler(error, req, res, next) {
   let httpError = toHttpError(error);
   if (!httpError) {
     // Erreur imprévue : le détail reste sur le serveur (NF11).
-    // Seulement stack : l'objet complet peut contenir la requête SQL avec ses valeurs.
-    console.error(error.stack);
+    // Sans la partie après « ? » : une recherche peut contenir une donnée personnelle.
+    logError(error, { method: req.method, path: req.originalUrl.split('?')[0] });
     httpError = new HttpError(500, 'INTERNAL_ERROR', 'Une erreur est survenue. Réessayez plus tard.');
   }
   res.status(httpError.status).json({ error: { code: httpError.code, message: httpError.message } });

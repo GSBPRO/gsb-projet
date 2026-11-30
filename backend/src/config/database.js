@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
 import { env } from './env.js';
+import { logError } from './logger.js';
 
 // Un pool garde des connexions ouvertes et les réutilise : en ouvrir une par requête serait lent.
 export const pool = mysql.createPool({
@@ -14,13 +15,13 @@ export const pool = mysql.createPool({
   allowPublicKeyRetrieval: env.database.host === '127.0.0.1',
 });
 
-// Renvoie vrai ou faux : le détail de l'erreur reste dans la console du serveur (NF11).
+// Renvoie vrai ou faux : le détail de l'erreur reste dans le journal du serveur (NF11).
 export async function isDatabaseAvailable() {
   try {
     await pool.query('SELECT 1');
     return true;
   } catch (error) {
-    console.error(`Base de données indisponible : ${error.code}`);
+    logError(error, { event: 'BASE_INDISPONIBLE' });
     return false;
   }
 }
