@@ -12,15 +12,63 @@ Pour chaque étape, on suit la méthode FRYDAY : ce qu'on fait et pourquoi → l
 
 ---
 
-## 0. Décisions validées (25/11/2026)
+## Où on en est (30/11/2026)
+
+**2 phases sur 12 sont terminées et testées. Reprendre à l'étape 3.1.**
+
+| Phase | État | Branche |
+|---|---|---|
+| 1. Base de données | ✅ 1.1 à 1.5 | `back/base-donnees`, PR n° 24 vers `rezki`, **à relire** |
+| 2. Socle Express | ✅ 2.1 à 2.7 | `back/socle-express` (partie de `back/base-donnees`), PR à ouvrir |
+| 3. Authentification | ⬜ suivante | `back/authentification`, à créer depuis `back/socle-express` |
+| 4 à 12 | ⬜ | |
+
+Les pages du front utilisent **encore les données fictives** : elles seront branchées à partir de l'étape 3.8.
+
+### Pour reprendre
+
+1. Récupérer le code : `git fetch`, puis `git switch back/socle-express`.
+2. Base : suivre `database/README.md`. API : suivre `backend/README.md`. Plan du code : `backend/src/README.md`.
+3. Ouvrir la PR `back/socle-express` → `back/base-donnees`, pour ne relire que la phase 2.
+4. Créer `back/authentification`, puis faire l'étape 3.1.
+
+### À savoir pour la suite
+
+- **3.1** : `gsb_app` ne peut pas créer de table. La table des sessions se crée par une migration `002`, lancée avec `root`.
+- **3.8** : si l'API est arrêtée, Vite répond 502 **sans JSON** ; le front doit afficher un message clair.
+- **Tables** : toujours en MAJUSCULES dans le SQL. Windows accepte les minuscules, pas Linux.
+- **Doublons** : les services doivent intercepter l'erreur MySQL (RG02), car son message contient la valeur.
+- **Statuts** : proposé, créer la commande directement « Validée » quand le paiement simulé réussit (F17).
+- **Mots de passe de démo** : ceux tapés à la 1.4, pas forcément ceux de `mockUsers.js` ; à transmettre hors de Git.
+
+### À faire à côté du code
+
+- [ ] Relire la PR n° 24 et rejouer l'installation sur un autre PC (pas encore fait)
+- [ ] MCD et MLD : passer de 13 à 14 tables (évolutions listées dans `docs/MPD.md`)
+- [ ] Gantt (issue n° 9), architecture (issue n° 8), responsables et échéances dans GitHub Projects
+- [ ] `README.md` à la racine : dépassé (structure, nombre de tables)
+- [ ] Fusionner dans `master` après relecture : elle n'a plus le front depuis le 04/11
+
+### Calendrier officiel (`README.md`)
+
+Socle : 13/11 (**dépassé**) · Développement métier : 09/12 · Tests : 25/12 · Livraison : 31/12/2026.
+
+---
+
+## 0. Décisions
 
 | Sujet | Choix | Pourquoi |
 |---|---|---|
 | Session | `express-session`, sessions stockées dans MySQL, cookie `HttpOnly` + `SameSite` | Déconnexion immédiate (F06), compte désactivé coupé tout de suite (RG03), aucun jeton lisible par le JavaScript |
 | Accès aux données | `mysql2` + requêtes SQL écrites à la main, **toujours paramétrées** (`?`) | SQL maîtrisé et explicable, pas d'injection SQL, transactions claires (NF12) |
-| Civilité | Nouvelle colonne `civilite` dans `UTILISATEUR` | Affichée pour tous les comptes |
+| Civilité | **Retirée** (30/11, remplace le choix du 25/11 ; à confirmer par Rezki). À enlever du front à l'étape 7.5 | NF05 : ni le compte ni la commande n'en ont besoin |
 | Profession | Reste dans `PROFESSIONNEL_SANTE` (professionnels uniquement) ; retirée du front pour admin et fournisseur | NF05 / RGPD : ne collecter que le nécessaire |
 | Numéro RPPS / ADELI | Ajouté au formulaire admin de création de compte professionnel ; format et unicité vérifiés par le serveur | La base l'exige ; c'est ce qui prouve qu'on est un professionnel de santé |
+| SGBD | MySQL 8.4 au lieu de XAMPP (30/11) | GSB impose MySQL ; XAMPP fournit MariaDB |
+| Fournisseur | « Laboratoire GSB » pour les produits propres à GSB (30/11) | RG05, avec `id_fournisseur` obligatoire |
+| Comptes d'un laboratoire | 0 à n comptes Fournisseur (30/11) | GSB est géré par ses administrateurs |
+| Organisation du back | Par fonctionnalité, un fichier par couche, un README (30/11) | Comme le front ; NF10 respectée |
+| Branches | Une par fonctionnalité | Cahier des charges §10 |
 | Emplacement | Dossier `backend/` à côté de `frontend/`, même dépôt | Cahier des charges §10 : un dépôt commun |
 
 ## Architecture imposée (cahier des charges §8 et NF10)
@@ -41,24 +89,23 @@ Choix du 30/11/2026 : comme le front, le code est rangé **par fonctionnalité**
 
 ---
 
-## Phase 1 — Base de données
+## Phase 1 — Base de données ✅
 
 | # | Étape | Exigences | Test |
 |---|---|---|---|
-| 1.1 | Démarrer MySQL avec XAMPP (`C:\xampp`), créer la base `gsb`, importer `database/schema.sql` | Livrable « Base de données » | Les 13 tables existent (`SHOW TABLES`) |
+| 1.1 | Installer MySQL 8.4, créer la base `gsb`, importer `database/schema.sql` | Livrable « Base de données » | Les 13 tables existent (`SHOW TABLES`) |
 | 1.2 | Script `database/migrations/001_ajustements.sql` pour mettre la base d'accord avec le front (voir la liste ci-dessous) | RG06, F26, F09 | Le script passe sans erreur et les nouvelles colonnes existent |
 | 1.3 | Jeu de données de démo `database/seed.sql` : fournisseurs, catégories, les 40 produits du front, un compte de chaque rôle | Livrable « jeu de données », §13 | Les comptes et produits de démo sont présents |
 | 1.4 | Mots de passe de démo hachés avec bcrypt par un petit script (jamais en clair dans le seed) | NF01 | La colonne `mot_de_passe_hash` commence par `$2b$` |
 | 1.5 | Procédure d'export / restauration (`mysqldump` / import) écrite dans le README | NF13 | Exporter, vider la base, restaurer : les données reviennent |
 
 **Écarts entre la base et le front, à corriger à l'étape 1.2 :**
-- `UTILISATEUR` : ajouter `civilite` (Dr, M., Mme).
 - `PRODUIT` : `CHECK (prix_ht >= 0)` laisse passer un prix nul, alors que RG06 exige un prix **positif** → passer à `> 0`.
 - `PRODUIT` : le front affiche une marque et un format (« Flacon de 100 ml ») qui n'existent pas en base → ajouter `marque` et `format`.
 - Galeries de 5 images : `PRODUIT` n'a qu'un seul `image_url` → nouvelle table `IMAGE_PRODUIT` (produit, chemin, miniature, libellé, ordre).
 - `MOUVEMENT_STOCK` : le front garde qui a fait l'ajustement (traçabilité) → ajouter `id_utilisateur`.
 
-## Phase 2 — Socle Express
+## Phase 2 — Socle Express ✅
 
 | # | Étape | Exigences | Test |
 |---|---|---|---|
@@ -120,7 +167,7 @@ Choix du 30/11/2026 : comme le front, le code est rangé **par fonctionnalité**
 | 7.2 | `POST /api/admin/users` : mot de passe provisoire haché, `doit_changer_mdp = vrai`, e-mail unique, RPPS / ADELI pour un professionnel, laboratoire pour un fournisseur | F01, RG01, RG02, NF01 | Le nouveau compte se connecte puis doit changer son mot de passe |
 | 7.3 | `PUT /api/admin/users/:id` et activation / désactivation (pas son propre compte) | F21, RG03 | Un compte désactivé est déconnecté et ne peut plus se connecter |
 | 7.4 | `DELETE /api/admin/users/:id` : seulement si aucune commande, sinon on propose la désactivation | F21, F27, RG19 | Un compte avec commandes ne peut pas être supprimé |
-| 7.5 | **Front** : brancher `adminUserService.js` ; ajouter le champ RPPS / ADELI ; retirer la profession pour admin et fournisseur ; garder la civilité | Décisions du 25/11 | Le formulaire et l'API acceptent les mêmes champs |
+| 7.5 | **Front** : brancher `adminUserService.js` ; ajouter le champ RPPS / ADELI ; retirer la profession pour admin et fournisseur ; retirer la civilité | Décisions du 25/11 | Le formulaire et l'API acceptent les mêmes champs |
 
 ## Phase 8 — Administration du catalogue et des stocks
 
@@ -182,19 +229,19 @@ Choix du 30/11/2026 : comme le front, le code est rangé **par fonctionnalité**
 | Donnée | Pourquoi | Combien de temps | Qui y accède |
 |---|---|---|---|
 | E-mail | Identifiant de connexion | Tant que le compte existe | La personne, les admins |
-| Nom, prénom, civilité | Affichage, commandes | Tant que le compte existe | La personne, les admins |
+| Nom, prénom | Affichage, commandes | Tant que le compte existe | La personne, les admins |
 | Téléphone | Contact pour une commande | Tant que le compte existe | La personne, les admins |
 | Profession, RPPS / ADELI (professionnels) | Prouver qu'on est un professionnel de santé | Tant que le compte existe | La personne, les admins |
 | Adresse de livraison | Livraison (fictive) | Avec la commande — *à décider* | La personne, les admins |
-| Session (identifiant) | Rester connecté | Durée de la session — *à décider* | Serveur uniquement |
-| Journal (logs) | Erreurs et actions admin (NF11) | *À décider* | Les admins / l'équipe |
+| Session (identifiant) | Rester connecté | Durée de la session — 8 h proposées, *à décider* | Serveur uniquement |
+| Journal (logs) | Erreurs et actions admin (NF11) | 6 mois, *à valider avec Rezki* | Les admins / l'équipe |
 
 ## Points encore ouverts
 
 - Durées de conservation : sessions, journaux, comptes désactivés.
 - Images : stockées sur le disque du serveur (recommandé) ou en base.
 - Répartition des phases entre Kelian et Rezki, à reporter dans GitHub Projects.
-- Branche de travail du back (une branche par phase, cahier des charges §10).
+- Durée de session (8 h proposées) et conservation des journaux (6 mois, déjà dans le code) : à valider à deux.
 
 ## Ordre et priorités
 
