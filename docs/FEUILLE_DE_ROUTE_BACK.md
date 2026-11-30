@@ -37,6 +37,8 @@ Navigateur (React)  →  routes  →  middlewares (connecté ? bon rôle ?)  →
 | `services/` | Applique les règles de gestion (RG), ouvre les transactions | De lecture de `req` / `res` |
 | `repositories/` | Exécute les requêtes SQL paramétrées | De règle métier |
 
+Choix du 30/11/2026 : comme le front, le code est rangé **par fonctionnalité** (`backend/src/features/<fonctionnalité>/`), avec **un fichier par couche** (`authRoutes.js`, `authController.js`, `authService.js`, `authRepository.js`) et un `README.md`. Plan : `backend/src/README.md`.
+
 ---
 
 ## Phase 1 — Base de données

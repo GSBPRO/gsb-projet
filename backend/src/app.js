@@ -1,7 +1,7 @@
 import express from 'express';
+import { healthRoutes } from './features/health/healthRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
-import { healthRoutes } from './routes/healthRoutes.js';
 
 // L'application est séparée de server.js : les tests pourront l'utiliser sans ouvrir de port.
 export const app = express();

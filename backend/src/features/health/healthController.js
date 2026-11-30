@@ -1,5 +1,5 @@
-import { isDatabaseAvailable } from '../config/database.js';
-import { HttpError } from '../errors/HttpError.js';
+import { isDatabaseAvailable } from '../../config/database.js';
+import { HttpError } from '../../errors/HttpError.js';
 
 // Sert à vérifier que l'API et la base répondent, sans donner de détail technique au navigateur.
 // Express 5 transmet tout seul l'erreur d'une fonction async à errorHandler.
