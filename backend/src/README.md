@@ -13,7 +13,7 @@ Ce qui sert à plusieurs fonctionnalités est rangé à côté (`middlewares/`, 
 | `features/orders/` *(phase 6)* | les commandes et le paiement simulé |
 | `features/admin/` *(phases 7 à 9)* | comptes, catalogue, stock, commandes |
 | `features/supplier/` *(phase 10)* | les produits du fournisseur |
-| `middlewares/` | adresse inconnue (`notFound.js`), erreurs en JSON (`errorHandler.js`) |
+| `middlewares/` | origine autorisée (`checkOrigin.js`), adresse inconnue (`notFound.js`), erreurs en JSON (`errorHandler.js`) |
 | `config/` | `.env` (`env.js`), connexion MySQL (`database.js`), journal (`logger.js`) |
 | `errors/` | les erreurs prévues : statut, code, message (`HttpError.js`) |
 | `app.js` | configure Express et branche les fonctionnalités |

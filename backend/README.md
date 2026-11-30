@@ -8,7 +8,7 @@ Base de données : [`database/README.md`](../database/README.md).
 À faire une fois, avec la base déjà installée :
 
 1. `npm install`
-2. Copier `.env.example` en `.env` et choisir `DB_PASSWORD`. **`.env` ne va jamais dans Git.**
+2. Copier `.env.example` en `.env`, choisir `DB_PASSWORD` et vérifier `FRONT_ORIGIN` (l'adresse du front). **`.env` ne va jamais dans Git.**
 3. `npm run compte-api`
 
 Ensuite, à chaque fois : `npm run dev`, puis ouvrir <http://127.0.0.1:3000/api/health>.
@@ -49,6 +49,7 @@ Toutes les erreurs ont la même forme :
 | Statut | Code | Quand |
 |---|---|---|
 | 400 | `INVALID_JSON`, `BAD_REQUEST` | requête incorrecte |
+| 403 | `FORBIDDEN_ORIGIN` | requête envoyée par un autre site que `FRONT_ORIGIN` |
 | 404 | `NOT_FOUND` | adresse inconnue |
 | 413 | `TOO_LARGE` | données trop volumineuses |
 | 500 | `INTERNAL_ERROR` | erreur imprévue, le détail est dans `logs/` |

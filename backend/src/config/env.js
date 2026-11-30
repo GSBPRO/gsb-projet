@@ -1,5 +1,8 @@
 // Seul fichier qui lit process.env : le reste du code utilise cet objet.
-const REQUIRED_VARIABLES = ['HOST', 'PORT', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+const REQUIRED_VARIABLES = [
+  'HOST', 'PORT', 'FRONT_ORIGIN',
+  'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD',
+];
 
 // Mieux vaut refuser de démarrer que planter plus tard, à la première requête.
 // On affiche les noms des variables, jamais leurs valeurs.
@@ -19,11 +22,21 @@ function readPort(name) {
   return port;
 }
 
+// Une origine = protocole + nom + port, sans rien après : le navigateur l'envoie exactement sous cette forme.
+function readOrigin(name) {
+  const value = process.env[name];
+  if (!URL.canParse(value) || new URL(value).origin !== value) {
+    throw new Error(`${name} doit ressembler à http://localhost:5173, sans « / » à la fin`);
+  }
+  return value;
+}
+
 function loadEnv() {
   checkRequiredVariables();
   return {
     host: process.env.HOST,
     port: readPort('PORT'),
+    frontOrigin: readOrigin('FRONT_ORIGIN'),
     database: {
       host: process.env.DB_HOST,
       port: readPort('DB_PORT'),
