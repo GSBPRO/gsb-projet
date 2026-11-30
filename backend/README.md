@@ -13,6 +13,8 @@ Base de données : [`database/README.md`](../database/README.md).
 
 Ensuite, à chaque fois : `npm run dev`, puis ouvrir <http://127.0.0.1:3000/api/health>.
 
+Avec le front : lancer aussi `npm run dev` dans `frontend/`, puis ouvrir <http://localhost:5173>. Vite relaie les adresses `/api` vers l'API (`frontend/vite.config.js`).
+
 | Commande | Rôle |
 |---|---|
 | `npm run dev` | lance l'API et la relance à chaque modification |
