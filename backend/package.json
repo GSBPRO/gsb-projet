@@ -1,0 +1,13 @@
+{
+  "name": "gsb-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "comptes-demo": "node scripts/creer-comptes-demo.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "mysql2": "^3.26.0"
+  }
+}
