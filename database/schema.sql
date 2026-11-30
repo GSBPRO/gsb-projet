@@ -41,7 +41,7 @@ CREATE TABLE UTILISATEUR (
     CONSTRAINT uq_utilisateur_email UNIQUE (email),
     CONSTRAINT fk_utilisateur_fournisseur
         FOREIGN KEY (id_fournisseur) REFERENCES FOURNISSEUR (id_fournisseur)
-        ON DELETE RESTRICT ON UPDATE CASCADE,
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
     -- Fournisseur <=> id_fournisseur renseigné (RG01, contrainte MLD)
     CONSTRAINT ck_utilisateur_fournisseur
         CHECK ((type_compte = 'Fournisseur') = (id_fournisseur IS NOT NULL))
