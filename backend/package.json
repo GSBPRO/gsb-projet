@@ -4,10 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "comptes-demo": "node scripts/creer-comptes-demo.js"
+    "comptes-demo": "node scripts/creer-comptes-demo.js",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
     "mysql2": "^3.26.0"
   }
 }
