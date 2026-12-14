@@ -1,65 +1,91 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ROLES } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
-import { loadCart, MAX_QUANTITY, saveCart } from './cartService.js';
+import * as service from './cartService.js';
 
 export const CartContext = createContext(null);
+const EMPTY_CART = { items: [], lines: [], totals: { ht: 0, vat: 0, ttc: 0, vatByRate: [] } };
 
-// Garde le panier de l'utilisateur connecté pour toute l'application.
-// Doit être placé DANS <AuthProvider> : le panier dépend de qui est connecté.
 export function CartProvider({ children }) {
   const { user } = useAuth();
-  const userId = user?.id ?? null;
-  const [items, setItems] = useState(() => (userId ? loadCart(userId) : []));
+  const enabled = user?.role === ROLES.professional && !user.mustChangePassword;
+  // Changer de compte écarte immédiatement l'ancien panier et ses requêtes en cours.
+  return <AccountCart key={enabled ? user.id : 'none'} enabled={enabled}>{children}</AccountCart>;
+}
 
-  // Quand on change de compte (connexion, déconnexion), on recharge le panier du bon utilisateur.
-  // À la déconnexion il disparaît de la mémoire de l'appli, mais reste dans le navigateur pour la prochaine connexion.
+function AccountCart({ enabled, children }) {
+  const { pathname } = useLocation();
+  const [cart, setCart] = useState(EMPTY_CART);
+  const [status, setStatus] = useState(enabled ? 'loading' : 'success');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const pendingRead = useRef(null);
+  const writing = useRef(false);
+
+  const reload = useCallback(async () => {
+    if (!enabled || writing.current) return;
+    pendingRead.current?.abort();
+    const controller = new AbortController();
+    pendingRead.current = controller;
+    setStatus('loading');
+    setError('');
+    try {
+      const updated = await service.loadCart(controller.signal);
+      if (controller.signal.aborted) return;
+      setCart(updated);
+      setStatus('success');
+    } catch (failure) {
+      if (controller.signal.aborted) return;
+      setError(failure.message);
+      setStatus('error');
+    }
+  }, [enabled]);
+
+  // Le stock et les prix ont pu changer depuis l'ajout ou dans un autre onglet.
+  const review = pathname === '/panier' || pathname === '/commande' ? pathname : '';
   useEffect(() => {
-    setItems(userId ? loadCart(userId) : []);
-  }, [userId]);
+    reload();
+    return () => pendingRead.current?.abort();
+  }, [reload, review]);
 
-  // On enregistre à chaque action (et non dans un effet) : un effet pourrait écrire l'ancien panier
-  // sous le compte suivant pendant un changement d'utilisateur.
-  function update(nextItems) {
-    if (!userId) return;
-    saveCart(userId, nextItems);
-    setItems(nextItems);
-  }
-
-  function addItem(productId, quantity = 1) {
-    const existing = items.find((item) => item.productId === productId);
-    if (!existing) {
-      update([...items, { productId, quantity: Math.min(quantity, MAX_QUANTITY) }]);
-      return;
+  async function save(change) {
+    if (!enabled || writing.current) return false;
+    writing.current = true;
+    pendingRead.current?.abort();
+    setSaving(true);
+    setError('');
+    try {
+      setCart(await change());
+      setStatus('success');
+      return true;
+    } catch (failure) {
+      setError(failure.message);
+      if (status === 'loading') setStatus('error');
+      return false;
+    } finally {
+      writing.current = false;
+      setSaving(false);
     }
-    update(
-      items.map((item) =>
-        item.productId === productId ? { ...item, quantity: Math.min(item.quantity + quantity, MAX_QUANTITY) } : item,
-      ),
-    );
   }
 
-  function setQuantity(productId, quantity) {
-    if (quantity <= 0) {
-      removeItem(productId);
-      return;
-    }
-    update(items.map((item) => (item.productId === productId ? { ...item, quantity: Math.min(quantity, MAX_QUANTITY) } : item)));
+  // La transaction a déjà vidé le panier. Un DELETE ici risquerait
+  // de supprimer des articles ajoutés entre-temps dans un autre onglet.
+  function orderPlaced() {
+    pendingRead.current?.abort();
+    setCart(EMPTY_CART);
   }
 
-  function removeItem(productId) {
-    update(items.filter((item) => item.productId !== productId));
-  }
+  const value = {
+    ...cart,
+    itemCount: cart.items.reduce((count, item) => count + item.quantity, 0),
+    status, error, busy: saving || status === 'loading', reload, orderPlaced,
+    addItem: (id, quantity = 1) => save(() => service.addItem(id, quantity)),
+    setQuantity: (id, quantity) => save(() => service.setQuantity(id, quantity)),
+    removeItem: (id) => save(() => service.removeItem(id)),
+    clear: () => save(service.clearCart),
+    adjustStock: () => save(service.adjustStock),
+  };
 
-  function clear() {
-    update([]);
-  }
-
-  // Nombre total d'articles (somme des quantités) : affiché sur l'icône du panier.
-  const itemCount = items.reduce((total, item) => total + item.quantity, 0);
-
-  return (
-    <CartContext.Provider value={{ items, itemCount, addItem, setQuantity, removeItem, clear, replaceItems: update }}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

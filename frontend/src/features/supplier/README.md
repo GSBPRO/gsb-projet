@@ -13,5 +13,5 @@ Le formulaire (`ProductForm`) et les services (`productManagementService.js`) so
 ## À savoir
 - Une proposition est créée **En attente** et n'apparaît au catalogue qu'une fois acceptée par un administrateur (RG08).
 - Modifier le nom, la description, le conditionnement, la catégorie, le prix, la TVA ou l'image remet le produit en attente (F30).
-- Un fournisseur ne voit ni ne modifie les produits d'un autre : le service filtre sur son identifiant. **Le serveur devra refaire ce contrôle** (NF02).
-- L'image est contrôlée (type, 3 Mo) puis réduite par le navigateur ; le serveur devra la contrôler aussi.
+- Le serveur détermine le laboratoire grâce à la session. Le catalogue publié est commun mais les propositions privées et la modification des fiches sont réservées au laboratoire concerné et aux administrateurs.
+- Le serveur valide les fichiers JPEG, PNG et WebP de 3 Mo et 20 mégapixels maximum. Il les convertit en WebP et conserve les images dans MySQL.

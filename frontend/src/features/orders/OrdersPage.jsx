@@ -7,13 +7,14 @@ import { formatPrice } from '../../utils/price.js';
 import { formatDateTime } from '../../utils/date.js';
 import OrderStatusBadge from './OrderStatusBadge.jsx';
 import useOrders from './useOrders.js';
+import './OrdersTable.css';
 
 // Historique : la liste de ses propres commandes, la plus récente en premier (F20).
 export default function OrdersPage() {
   const { status, data: orders, reload } = useOrders();
 
   return (
-    <div>
+    <div className="orders-table">
       <PageHeader title="Mes commandes" subtitle="L’historique de vos commandes et leur avancement.">
         <ButtonLink to="/catalogue" variant="secondary">
           Retour au catalogue
@@ -47,11 +48,11 @@ export default function OrdersPage() {
                   <td>
                     <strong>{order.reference}</strong>
                   </td>
-                  <td>{formatDateTime(order.date)}</td>
-                  <td>
+                  <td data-label="Date">{formatDateTime(order.date)}</td>
+                  <td data-label="Statut">
                     <OrderStatusBadge status={order.status} />
                   </td>
-                  <td className="is-number">{formatPrice(order.totals.ttc)}</td>
+                  <td data-label="Total TTC" className="is-number">{formatPrice(order.totals.ttc)}</td>
                   <td>
                     <Link to={`/commandes/${order.id}`}>
                       Voir<span className="visually-hidden"> la commande {order.reference}</span>

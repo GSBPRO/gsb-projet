@@ -1,9 +1,8 @@
 import { Link, Navigate } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
-import { cartTotals, formatPrice, formatVatRate, lineAmounts } from '../../utils/price.js';
+import { formatPrice, formatVatRate } from '../../utils/price.js';
 import useCart from '../cart/useCart.js';
-import useCatalogue from '../catalogue/useCatalogue.js';
 import { ADDRESS_MAX } from './orderService.js';
 import useCheckoutForm from './useCheckoutForm.js';
 import './CheckoutPage.css';
@@ -11,8 +10,7 @@ import './CheckoutPage.css';
 // Validation de la commande : récapitulatif, adresse de livraison et paiement simulé (F17, F18, RG18).
 // Aucune donnée bancaire n'est demandée, même en démonstration.
 export default function CheckoutPage() {
-  const { status, data, reload } = useCatalogue();
-  const { items } = useCart();
+  const { status, lines, totals, reload, busy } = useCart();
   const { values, errors, formError, stockIssues, isSubmitting, isPlaced, handleChange, handleSubmit } =
     useCheckoutForm();
 
@@ -37,18 +35,9 @@ export default function CheckoutPage() {
     );
   }
 
-  const lines = items
-    .map((item) => ({ ...item, product: data.products.find((product) => product.id === item.productId) }))
-    .filter((line) => line.product);
-
-  // Rien à commander : retour au panier. Sauf juste après la commande (le panier vient d'être vidé).
-  if (lines.length === 0 && !isPlaced) {
+  if (!isPlaced && (lines.length === 0 || lines.some(({ quantity, product }) => quantity > product.stock))) {
     return <Navigate to="/panier" replace />;
   }
-
-  const totals = cartTotals(
-    lines.map((line) => ({ priceHt: line.product.priceHt, vatRate: line.product.vatRate, quantity: line.quantity })),
-  );
 
   return (
     <div className="checkout-page">
@@ -102,7 +91,7 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          <Button type="submit" fullWidth disabled={isSubmitting}>
+          <Button type="submit" fullWidth disabled={isSubmitting || busy}>
             {isSubmitting ? 'Paiement en cours…' : `Payer ${formatPrice(totals.ttc)}`}
           </Button>
         </form>
@@ -115,7 +104,7 @@ export default function CheckoutPage() {
                 <span>
                   {line.quantity} × {line.product.name}
                 </span>
-                <span>{formatPrice(lineAmounts(line.product.priceHt, line.product.vatRate, line.quantity).ttc)}</span>
+                <span>{formatPrice(line.product.priceTtc * line.quantity)}</span>
               </li>
             ))}
           </ul>

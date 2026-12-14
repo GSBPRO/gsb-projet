@@ -41,6 +41,7 @@
 
 .header__nav {
   grid-area: nav;
+  min-width: 0;
   overflow-x: auto; /* sur un écran très étroit, on fait défiler les onglets plutôt que de les couper */
 }
 
@@ -106,8 +107,7 @@
 
   .header__nav {
     display: flex;
-    justify-content: center;
-    overflow: visible;
+    justify-content: safe center;
   }
 
   .header__user-text {
@@ -157,7 +157,7 @@
 /* Sur le bandeau vidéo : verre plus sombre, texte blanc conservé. */
 .header--over-hero .header__inner {
   border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(25, 50, 70, 0.78);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
 }
 
@@ -176,15 +176,85 @@
 
 .header--over-hero .slide-tabs {
   background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.header--over-hero .slide-tabs__link,
+.header--over-hero .header__icon-btn {
+  color: white;
 }
 
 .header--over-hero .header__icon-btn {
   background: rgba(255, 255, 255, 0.14);
 }
 
+@media (max-width: 470px) {
+  .header .logo__subtitle {
+    display: none;
+  }
+  .header__inner {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+  .header__actions {
+    gap: 6px;
+  }
+  .header .slide-tabs__link {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding-inline: 8px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1260px) {
+  .header__user-text {
+    display: none;
+  }
+  .header .slide-tabs__link {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+
+/* Six destinations administratives tiennent sur deux lignes sur téléphone.
+   La pastille animée, prévue pour une seule ligne, cède la place au lien actif. */
+@media (max-width: 790px) {
+  .header__nav:has(li:nth-child(6)) .slide-tabs {
+    width: 100%;
+    border-radius: 22px;
+  }
+  .header__nav:has(li:nth-child(6)) .slide-tabs__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+  }
+  .header__nav:has(li:nth-child(6)) .slide-tabs__cursor {
+    display: none;
+  }
+  .header__nav:has(li:nth-child(6)) .slide-tabs__link {
+    padding-inline: 0;
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  .header__nav:has(li:nth-child(6)) .is-highlighted {
+    background: var(--color-deep-hover);
+  }
+  .app-layout:has(.header__nav li:nth-child(6)) .catalogue-banner__content {
+    padding-top: 186px;
+  }
+}
+
 /* Pastille avec le nombre d'articles, posée sur l'icône du panier. */
 .header__cart {
   position: relative;
+}
+
+.header__error {
+  margin: 8px auto;
+  width: fit-content;
+  background: white;
+  color: var(--color-error);
+  padding: 8px 16px;
+  border-radius: var(--radius);
 }
 
 .header__cart-count {

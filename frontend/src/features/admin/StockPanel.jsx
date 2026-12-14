@@ -4,21 +4,19 @@ import DataTable from '../../components/ui/DataTable.jsx';
 import Input from '../../components/ui/Input.jsx';
 import useLoader from '../../utils/useLoader.js';
 import { formatDateTime } from '../../utils/date.js';
-import useAuth from '../auth/useAuth.js';
 import { adjustStock, listStockMovements, REASON_MAX } from './adminCatalogueService.js';
 import './AdminPages.css';
 
 // Ajustement du stock avec motif obligatoire (F26) et historique des mouvements (F27).
 // product : le produit à jour ; onChanged : recharge la page après un ajustement.
 export default function StockPanel({ product, onChanged }) {
-  const { user } = useAuth();
   const [values, setValues] = useState({ delta: '', reason: '' });
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isSaving, setIsSaving] = useState(false);
 
   // Le tableau de la fin : l'historique est rechargé quand le produit ou son stock change (donc après chaque ajustement).
   const load = useCallback(() => listStockMovements(product.id), [product.id, product.stock]);
-  const { data: movements } = useLoader(load);
+  const { data: movements, status, reload } = useLoader(load);
 
   function handleChange(event) {
     setValues((previous) => ({ ...previous, [event.target.name]: event.target.value }));
@@ -30,8 +28,7 @@ export default function StockPanel({ product, onChanged }) {
     setIsSaving(true);
     setMessage({ type: '', text: '' });
     try {
-      // user.id : on garde qui a fait l'ajustement, pour la traçabilité (F27).
-      await adjustStock(product.id, values.delta, values.reason, user.id);
+      await adjustStock(product, values.delta, values.reason);
       setValues({ delta: '', reason: '' });
       setMessage({ type: 'success', text: 'Stock mis à jour.' });
       await onChanged();
@@ -57,6 +54,11 @@ export default function StockPanel({ product, onChanged }) {
         </Button>
       </form>
 
+      {status === 'loading' && <p role="status">Chargement des mouvements…</p>}
+      {status === 'error' && (
+        <p role="alert">Historique indisponible. <Button variant="secondary" onClick={reload}>Réessayer</Button></p>
+      )}
+      {movements?.length === 0 && <p>Aucun mouvement enregistré.</p>}
       {movements?.length > 0 && (
         <DataTable caption="Historique des ajustements de stock">
           <thead>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CartIcon from '../../components/icons/CartIcon.jsx';
 import LogoutIcon from '../../components/icons/LogoutIcon.jsx';
@@ -21,16 +22,23 @@ export default function Header({ overHero = false }) {
   const isProfessional = user.role === ROLES.professional;
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
-  function handleLogout() {
-    logout();
-    navigate('/connexion', { replace: true });
+  const [logoutState, setLogoutState] = useState('idle');
+
+  async function handleLogout() {
+    setLogoutState('pending');
+    if (await logout()) {
+      navigate('/connexion', { replace: true });
+    } else {
+      setLogoutState('error');
+    }
   }
 
   return (
     <header className={`header${overHero ? ' header--over-hero' : ''}`}>
       <div className="header__inner">
-        <Link to={homePathFor(user.role)} className="header__logo" aria-label="GSB, retour à l'accueil">
+        <Link to={homePathFor(user.role)} className="header__logo">
           <Logo variant={overHero ? 'light' : 'dark'} />
+          <span className="visually-hidden">Retour à l’accueil</span>
         </Link>
 
         <div className="header__nav">
@@ -59,23 +67,27 @@ export default function Header({ overHero = false }) {
           )}
 
           <Link to="/compte" className="header__user">
-            <span className="header__avatar" aria-hidden="true">
+            <span className="visually-hidden">Mon compte</span>
+            <span className="header__avatar">
               {initials}
             </span>
             <span className="header__user-text">
               <strong>
-                {user.title} {user.firstName} {user.lastName}
+                {user.firstName} {user.lastName}
               </strong>
               <span>{roleLabel(user.role)}</span>
             </span>
           </Link>
 
-          <button type="button" className="header__icon-btn" onClick={handleLogout} aria-label="Se déconnecter">
+          <button type="button" className="header__icon-btn" disabled={logoutState === 'pending'} onClick={handleLogout} aria-label="Se déconnecter">
             <LogoutIcon />
           </button>
         </div>
       </div>
 
+      {logoutState === 'error' && (
+        <p role="alert" className="header__error">Déconnexion impossible. Vérifiez votre connexion et réessayez.</p>
+      )}
       {isProfessional && openMenuId === CATALOGUE_MENU_ID && (
         <>
           {/* Voile sur la page : un clic dessus (donc en dehors du menu) referme le menu. */}

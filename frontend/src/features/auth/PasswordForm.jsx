@@ -30,7 +30,7 @@ export default function PasswordForm({ onDone, submitLabel = 'Changer le mot de 
         onChange={handleChange}
         error={errors.next}
       />
-      <p className="password-form__hint">8 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</p>
+      <p className="password-form__hint">12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</p>
       <Input
         label="Confirmer le nouveau mot de passe"
         type="password"

@@ -10,11 +10,11 @@ L'espace personnel, commun aux trois profils (professionnel, fournisseur, admini
 Le formulaire de mot de passe (`PasswordForm`) vit dans `features/auth/` car il sert aussi à la première connexion.
 
 ## À savoir
-- Seuls la fonction et le téléphone sont modifiables. L'email, le nom et le rôle sont gérés par l'administrateur (RG01) : `authService.updateProfile` ne retient que ces deux champs.
+- Chaque compte peut modifier son téléphone. Les professionnels de santé peuvent aussi modifier leur profession. L’API limite les champs acceptés selon le rôle.
 - Pour changer son mot de passe, il faut redonner l'ancien.
-- En démonstration, les modifications restent en mémoire jusqu'à l'actualisation de la page. **Le serveur devra refaire chaque contrôle** et stocker le mot de passe haché (NF01).
+- Le serveur enregistre les informations dans MySQL et hache le nouveau mot de passe avec bcrypt. Un changement révoque les autres sessions du compte.
 
 ## Données personnelles (RGPD)
 | Donnée | Pourquoi | Combien de temps | Qui y accède |
 |---|---|---|---|
-| Téléphone, fonction | joindre l'utilisateur, contexte professionnel | tant que le compte est actif (à définir avec le serveur) | l'utilisateur et l'administrateur |
+| Téléphone, profession | joindre l'utilisateur, contexte professionnel | durée de vie du compte | l'utilisateur et l'administrateur |

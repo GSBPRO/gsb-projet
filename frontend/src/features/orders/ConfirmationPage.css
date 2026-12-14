@@ -29,8 +29,9 @@
 
 /* Police à chasse fixe : la référence se lit et se recopie sans erreur. */
 .confirmation-page__reference {
+  overflow-wrap: anywhere;
   font-family: Consolas, 'Courier New', monospace;
-  font-size: 1.3rem;
+  font-size: clamp(1rem, 3vw, 1.3rem);
   letter-spacing: 0.04em;
 }
 

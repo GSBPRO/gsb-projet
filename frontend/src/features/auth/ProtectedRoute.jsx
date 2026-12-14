@@ -7,7 +7,7 @@ import useAuth from './useAuth.js';
 // - mot de passe provisoire : on force le changement avant toute autre page (F04, RG04) ;
 // - mauvais profil : retour à la page d'accueil de son profil.
 // Sans enfant, la route sert de garde pour toutes les pages imbriquées (<Outlet />).
-// Ce contrôle n'est qu'un confort d'affichage : le serveur devra aussi vérifier chaque requête (NF02).
+// L'API vérifie à nouveau la session et le rôle sur chaque requête (NF02).
 export default function ProtectedRoute({ children = <Outlet />, roles = null }) {
   const { user } = useAuth();
 

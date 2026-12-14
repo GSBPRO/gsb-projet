@@ -19,7 +19,7 @@ Ce qui sert à plusieurs fonctionnalités est rangé dans `components/`.
 | `components/icons/` | les icônes SVG |
 | `components/effects/` | le fond liquide, utilisé par la connexion et le loader |
 | `pages/` | les pages simples sans fonctionnalité propre (introuvable) |
-| `mocks/` | les outils pour les données fictives, en attendant l'API |
+| `utils/api.js` | envoi des requêtes à Express, gestion des erreurs et des sessions expirées |
 | `utils/` | les petits outils partagés (prix, dates, chargement de données `useLoader`) |
 | `styles/` | les couleurs GSB (`tokens.css`) et le style de base (`global.css`) |
 | `App.jsx` | la liste des adresses du site et la page affichée pour chacune |

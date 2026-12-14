@@ -15,6 +15,16 @@ export default function useSlidingCursor(activeIndex, openMenuIndex = -1) {
   const [pageChangeCount, setPageChangeCount] = useState(0);
   const previousActiveIndex = useRef(activeIndex);
 
+  // Sur téléphone, l'onglet actif peut se trouver hors de la partie visible du menu.
+  useLayoutEffect(() => {
+    const item = itemRefs.current[activeIndex];
+    if (!item) return;
+    const panel = item.closest('.header__nav');
+    if (panel && panel.scrollWidth > panel.clientWidth) {
+      panel.scrollLeft = item.offsetLeft - (panel.clientWidth - item.offsetWidth) / 2;
+    }
+  }, [activeIndex]);
+
   useEffect(() => {
     if (previousActiveIndex.current !== activeIndex) {
       previousActiveIndex.current = activeIndex;

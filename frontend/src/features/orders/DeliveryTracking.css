@@ -7,6 +7,8 @@
 }
 
 .delivery-tracking__step {
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
   padding-top: 10px;
   border-top: 4px solid var(--color-border);

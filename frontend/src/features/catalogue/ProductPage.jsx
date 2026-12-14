@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import QuantityStepper from '../../components/ui/QuantityStepper.jsx';
-import { formatPrice, formatVatRate, priceWithTax } from '../../utils/price.js';
+import { formatPrice, formatVatRate } from '../../utils/price.js';
+import useLoader from '../../utils/useLoader.js';
+import { ROLES } from '../auth/roles.js';
+import useAuth from '../auth/useAuth.js';
 import useCart from '../cart/useCart.js';
+import ProductImage from './ProductImage.jsx';
 import StockBadge from './StockBadge.jsx';
-import useCatalogue from './useCatalogue.js';
+import { getProduct } from './productService.js';
 import useRotation360 from './useRotation360.js';
 import './ProductPage.css';
 
@@ -45,12 +49,19 @@ function Backdrop({ src, blur = false }) {
 // Page détail d'un produit : miniatures à gauche, grande image au centre, infos et achat à droite (F09).
 export default function ProductPage() {
   const { productId } = useParams();
-  const { status, data, reload } = useCatalogue();
+  return <ProductDetail key={productId} productId={productId} />;
+}
+
+function ProductDetail({ productId }) {
+  const { user } = useAuth();
+  const canOrder = user.role === ROLES.professional;
+  const load = useCallback(() => getProduct(productId), [productId]);
+  const { status, data: product, reload } = useLoader(load);
   // null = la première miniature (l'ambiance si le produit en a une, comme la 1re image chez POUCH).
   const [selected, setSelected] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [confirmation, setConfirmation] = useState('');
-  const { items, addItem } = useCart();
+  const { items, addItem, error, busy } = useCart();
 
   if (status === 'loading') {
     return (
@@ -71,7 +82,6 @@ export default function ProductPage() {
     );
   }
 
-  const product = data.products.find((candidate) => String(candidate.id) === productId);
   if (!product) {
     return (
       <div className="product-page">
@@ -83,9 +93,7 @@ export default function ProductPage() {
     );
   }
 
-  const category = data.categories.find((item) => item.id === product.categoryId);
-  const laboratory = data.laboratories.find((item) => item.id === product.laboratoryId);
-  const unitTtc = priceWithTax(product.priceHt, product.vatRate);
+  const { category, laboratory, priceTtc: unitTtc } = product;
   const isOutOfStock = product.stock === 0;
   // On ne peut pas ajouter plus que le stock, en comptant ce qui est déjà dans le panier.
   const inCart = items.find((item) => item.productId === product.id)?.quantity ?? 0;
@@ -93,57 +101,28 @@ export default function ProductPage() {
   const maxQuantity = remaining;
   const cannotAdd = isOutOfStock || remaining === 0;
 
-  // Miniatures : la photo principale ; pour les produits qui ont un rendu 3D, la vue à 360° et trois angles fixes.
-  // Un produit proposé par un fournisseur n'a qu'une photo.
-  const frame = (index) => `${product.views360}vue_${String(index).padStart(3, '0')}.webp`;
-  // Ambiance en premier, comme la 1re image chez POUCH : le produit posé sur un fond coloré qui remplit le cadre.
-  // Le fond = la photo d'ambiance ; à défaut (même règle que la carte), la photo du produit floutée.
-  const isBlurred = !product.ambiance && product.blurredAmbiance;
-  const ambianceThumb =
-    product.ambiance || isBlurred
-      ? { key: 'ambiance', src: product.image, label: 'Photo d’ambiance', backdrop: product.ambiance ?? product.image, blur: isBlurred }
-      : null;
-  // Visuels en plus (avis, comparatif…) : avant la photo du produit, sauf ceux marqués afterMain.
-  const extraThumbs = (product.extraImages ?? []).map((extra, index) => ({
-    key: `extra-${index}`,
-    src: extra.src,
-    thumbSrc: extra.thumbSrc,
-    label: extra.label,
-    afterMain: extra.afterMain,
-    replacesMain: extra.replacesMain,
-    fill: true,
+  // Le serveur renvoie les visuels dans l'ordre de la galerie, miniature et texte alternatif inclus.
+  const thumbs = product.images.map((image, index) => ({
+    ...image,
+    key: image.src,
+    fill: index > 0,
+    backdrop: index === 0 ? product.ambiance ?? product.image : null,
+    blur: product.blurredAmbiance,
   }));
-  // Un visuel marqué replacesMain prend la place de la photo du produit.
-  const mainThumb = extraThumbs.find((thumb) => thumb.replacesMain) ?? {
-    key: 'main',
-    src: product.image,
-    thumbSrc: product.imageThumb,
-    label: 'Photo principale',
-  };
-  const thumbs = [
-    ...(ambianceThumb ? [ambianceThumb] : []),
-    ...extraThumbs.filter((thumb) => !thumb.afterMain && !thumb.replacesMain),
-    mainThumb,
-    ...extraThumbs.filter((thumb) => thumb.afterMain),
-    ...(product.views360
-      ? [
-          { key: 'rotate', src: frame(0), label: 'Vue à 360°', badge: '360°' },
-          { key: 'a', src: frame(9), label: 'Vue de trois quarts' },
-          { key: 'b', src: frame(18), label: 'Vue de dos' },
-          { key: 'c', src: frame(27), label: 'Vue de côté' },
-        ]
-      : []),
-  ];
-  const current = thumbs.find((thumb) => thumb.key === selected) ?? thumbs[0];
+  if (product.views360) {
+    thumbs.push({ key: 'rotate', src: product.views360 + 'vue_000.webp', label: 'Vue à 360°', badge: '360°' });
+  }
+  const current = thumbs.find(thumb => thumb.key === selected) ?? thumbs[0];
 
   function changeQuantity(value) {
     setConfirmation('');
     setQuantity(Math.min(Math.max(1, value), Math.max(1, maxQuantity)));
   }
 
-  function handleAddToCart() {
+  async function handleAddToCart() {
+    setConfirmation('');
     const added = Math.min(quantity, remaining);
-    addItem(product.id, added);
+    if (!await addItem(product.id, added)) return;
     setQuantity(1);
     setConfirmation(`${added} × ${product.name} ajouté${added > 1 ? 's' : ''} au panier.`);
   }
@@ -175,7 +154,11 @@ export default function ProductPage() {
           ))}
         </ul>
 
-        {current.key === 'rotate' ? (
+        {!current ? (
+          <div className="product-page__stage">
+            <ProductImage product={product} />
+          </div>
+        ) : current.key === 'rotate' ? (
           <Rotation360 product={product} />
         ) : (
           <div
@@ -207,28 +190,33 @@ export default function ProductPage() {
             <p className="product-page__price-detail">
               {formatPrice(product.priceHt)} HT · TVA {formatVatRate(product.vatRate)}
             </p>
-            <StockBadge stock={product.stock} />
+            <StockBadge stock={product.stock} showQuantity />
 
-            <div className="product-page__actions">
-              <QuantityStepper
-                value={cannotAdd ? 0 : Math.min(quantity, remaining)}
-                max={maxQuantity}
-                onChange={changeQuantity}
-                disabled={cannotAdd}
-              />
-              <Button onClick={handleAddToCart} disabled={cannotAdd}>
-                {isOutOfStock ? 'Indisponible' : 'Ajouter au panier'}
-              </Button>
-            </div>
-            {!cannotAdd && <p className="product-page__total">Total : {formatPrice(unitTtc * Math.min(quantity, remaining))} TTC</p>}
-            {!isOutOfStock && remaining === 0 && (
-              <p className="product-page__total">Tout le stock disponible est déjà dans votre panier.</p>
+            {canOrder && (
+              <>
+                <div className="product-page__actions">
+                  <QuantityStepper
+                    value={cannotAdd ? 0 : Math.min(quantity, remaining)}
+                    max={maxQuantity}
+                    onChange={changeQuantity}
+                    disabled={cannotAdd || busy}
+                  />
+                  <Button onClick={handleAddToCart} disabled={cannotAdd || busy}>
+                    {isOutOfStock ? 'Indisponible' : 'Ajouter au panier'}
+                  </Button>
+                </div>
+                {!cannotAdd && <p className="product-page__total">Total : {formatPrice(unitTtc * Math.min(quantity, remaining))} TTC</p>}
+                {!isOutOfStock && remaining === 0 && (
+                  <p className="product-page__total">Tout le stock disponible est déjà dans votre panier.</p>
+                )}
+                {/* role="status" : le message est lu par les lecteurs d'écran sans déplacer le focus. */}
+                <p className="product-page__confirmation" role="status">
+                  {confirmation}
+                  {confirmation && <Link to="/panier"> Voir le panier</Link>}
+                </p>
+                {error && <p role="alert">{error}</p>}
+              </>
             )}
-            {/* role="status" : le message est lu par les lecteurs d'écran sans déplacer le focus. */}
-            <p className="product-page__confirmation" role="status">
-              {confirmation}
-              {confirmation && <Link to="/panier"> Voir le panier</Link>}
-            </p>
           </div>
 
           <p className="product-page__note">Visuels illustratifs (reconstitution pédagogique non officielle).</p>

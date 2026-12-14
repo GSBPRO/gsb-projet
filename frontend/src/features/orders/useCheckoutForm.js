@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import useAuth from '../auth/useAuth.js';
 import useCart from '../cart/useCart.js';
-import { ADDRESS_MAX, ADDRESS_MIN, createOrder, OrderError } from './orderService.js';
+import { ADDRESS_MAX, ADDRESS_MIN, createOrder } from './orderService.js';
 
 // Toute la logique de la validation de commande : valeurs, erreurs, envoi, redirection.
 // Il y a deux sortes d'erreurs : celle d'un champ (adresse) et celle de la commande entière (stock, paiement).
 export default function useCheckoutForm() {
-  const { user } = useAuth();
-  const { items, clear } = useCart();
+  const { cartVersion, orderPlaced, reload } = useCart();
   const navigate = useNavigate();
 
   const [values, setValues] = useState({ address: '', simulateFailure: false });
@@ -46,23 +44,21 @@ export default function useCheckoutForm() {
 
     setIsSubmitting(true);
     try {
-      const order = await createOrder(user.id, {
-        items,
+      const order = await createOrder({
+        cartVersion,
         address: values.address,
         simulateFailure: values.simulateFailure,
       });
       setIsPlaced(true);
       navigate(`/commande/confirmation/${order.id}`, { replace: true });
-      clear();
+      orderPlaced();
     } catch (error) {
-      if (error instanceof OrderError && error.code === 'ADDRESS') {
+      if (error.code === 'ADDRESS') {
         setErrors({ address: error.message });
-      } else if (error instanceof OrderError) {
-        setFormError(error.message);
-        setStockIssues(error.details);
       } else {
-        // Erreur inattendue : message clair, le détail technique ne sert pas à l'utilisateur.
-        setFormError('La commande n’a pas pu être enregistrée. Réessayez dans un instant.');
+        setFormError(error.message);
+        if (error.code === 'STOCK') setStockIssues(error.details ?? []);
+        if (['CART_CHANGED', 'EMPTY'].includes(error.code)) await reload();
       }
       setIsSubmitting(false);
     }

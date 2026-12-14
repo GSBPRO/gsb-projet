@@ -1,13 +1,11 @@
-import { useCallback } from 'react';
 import ButtonLink from '../../components/ui/ButtonLink.jsx';
 import DataTable from '../../components/ui/DataTable.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import PageState from '../../components/ui/PageState.jsx';
 import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import useLoader from '../../utils/useLoader.js';
-import { formatPrice, priceWithTax } from '../../utils/price.js';
+import { formatPrice } from '../../utils/price.js';
 import { VALIDATION_TONES } from '../admin/validationTones.js';
-import useAuth from '../auth/useAuth.js';
 import ProductImage from '../catalogue/ProductImage.jsx';
 import { listSupplierProducts } from '../catalogue/productManagementService.js';
 import './SupplierPages.css';
@@ -15,9 +13,7 @@ import './SupplierPages.css';
 // La liste des produits du fournisseur connecté, avec le statut de chaque proposition (F28, F32).
 // Elle ne contient JAMAIS les produits d'un autre fournisseur : le filtre se fait sur son propre identifiant.
 export default function SupplierProductsPage() {
-  const { user } = useAuth();
-  const load = useCallback(() => listSupplierProducts(user.supplierId), [user.supplierId]);
-  const { status, data, reload } = useLoader(load);
+  const { status, data, reload } = useLoader(listSupplierProducts);
 
   return (
     <div>
@@ -53,7 +49,7 @@ export default function SupplierProductsPage() {
             </thead>
             <tbody>
               {data.products.map((product) => (
-                <tr key={product.id}>
+                <tr className="product-row" key={product.id}>
                   <td>
                     <div className="supplier-product">
                       <div className="supplier-product__image">
@@ -66,10 +62,10 @@ export default function SupplierProductsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="is-number">{formatPrice(product.priceHt)}</td>
-                  <td className="is-number">{formatPrice(priceWithTax(product.priceHt, product.vatRate))}</td>
-                  <td className="is-number">{product.stock}</td>
-                  <td>
+                  <td className="is-number" data-label="Prix HT">{formatPrice(product.priceHt)}</td>
+                  <td className="is-number" data-label="Prix TTC">{formatPrice(product.priceTtc)}</td>
+                  <td className="is-number" data-label="Stock">{product.stock}</td>
+                  <td data-label="Statut">
                     <StatusBadge tone={VALIDATION_TONES[product.validationStatus] ?? 'neutral'}>{product.validationStatus}</StatusBadge>
                     {product.validationStatus === 'Refusé' && product.refusalReason && (
                       // Le motif est du texte : React l'échappe, aucun HTML n'est interprété.

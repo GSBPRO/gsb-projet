@@ -1,7 +1,7 @@
 # Espace administrateur (`features/admin`)
 
 Tout ce que fait l'administrateur : commandes, produits, stock, validation, catégories et comptes (F01, F21 à F27, F31, F33).
-Réservé au rôle **Administrateur** (`ProtectedRoute roles=…` dans `App.jsx`). Données fictives, en attendant l'API Express.
+Réservé au rôle **Administrateur** (`ProtectedRoute roles=…` dans `App.jsx`). Express vérifie les droits à chaque opération.
 
 | Fichier | Rôle |
 |---|---|
@@ -18,13 +18,13 @@ Réservé au rôle **Administrateur** (`ProtectedRoute roles=…` dans `App.jsx`
 | `AdminPages.css` | styles communs aux pages admin |
 
 ## À savoir
-- **Tous ces contrôles se contournent depuis le navigateur** : le serveur devra vérifier le rôle sur chaque route (NF02) et refaire chaque validation.
+- Le serveur contrôle les données, le rôle et la version de la proposition examinée. Les ajustements sont enregistrés avec leur motif et leur auteur au cours de la même transaction que le changement de stock.
 - Un produit présent dans une commande ne peut pas être supprimé, seulement désactivé (F27).
 - Une commande annulée est définitive et remet les produits en stock ; le stock baisse une seule fois, à la création de la commande (RG17).
 - L'administrateur ne peut pas désactiver son propre compte.
-- Les mots de passe provisoires sont en clair en démonstration seulement ; le serveur les stockera hachés (NF01).
+- Le serveur stocke les mots de passe sous forme de hachages bcrypt (NF01).
 
 ## Données personnelles (RGPD)
 | Donnée | Pourquoi | Combien de temps | Qui y accède |
 |---|---|---|---|
-| Nom, email, fonction des comptes | gérer les accès | tant que le compte existe (à définir avec le serveur) | administrateurs |
+| Nom, email, fonction des comptes | gérer les accès | pendant la vie du compte | administrateurs |

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 import DataTable from '../../components/ui/DataTable.jsx';
 import Input from '../../components/ui/Input.jsx';
@@ -10,40 +10,34 @@ import { formatPrice } from '../../utils/price.js';
 import OrderStatusBadge from '../orders/OrderStatusBadge.jsx';
 import { DELIVERY_STEPS, listAllOrders, updateOrder } from '../orders/orderService.js';
 import { ORDER_STATUSES } from '../orders/orderStatus.js';
-import { listUsers } from './adminUserService.js';
 import './AdminPages.css';
+import '../orders/OrdersTable.css';
 
 // Toutes les commandes de tous les comptes, avec filtre (F24) et mise à jour du statut et de la livraison (F25, F36).
 export default function AdminOrdersPage() {
-  // useCallback : garde la même fonction entre deux affichages, sinon useLoader recharge en boucle.
-  const load = useCallback(async () => {
-    // Promise.all : on lance les deux chargements en même temps et on attend que les deux soient finis.
-    const [orders, directory] = await Promise.all([listAllOrders(), listUsers()]);
-    return { orders, users: directory.users };
-  }, []);
-  const { status, data, reload } = useLoader(load);
+  const { status, data, reload } = useLoader(listAllOrders);
+  const [notice, setNotice] = useState('');
   const [filters, setFilters] = useState({ text: '', status: '' });
+
+  async function onSaved(reference) {
+    await reload();
+    setNotice(`Commande ${reference} mise à jour.`);
+  }
 
   function handleFilter(event) {
     setFilters((previous) => ({ ...previous, [event.target.name]: event.target.value }));
   }
 
-  // Une commande ne garde que le numéro du compte : on retrouve le nom du client dans la liste des comptes.
-  const customerName = (userId) => {
-    const user = data.users.find((candidate) => candidate.id === userId);
-    return user ? `${user.firstName} ${user.lastName}` : `Compte n° ${userId}`;
-  };
-
   // Filtre (F24) : on garde les commandes qui contiennent le texte tapé ET qui ont le statut choisi.
   // « data?. » : data est vide tant que le chargement n'est pas fini.
-  const visible = data?.orders.filter((order) => {
+  const visible = data?.filter((order) => {
     const text = filters.text.trim().toLowerCase();
-    const matchesText = !text || order.reference.toLowerCase().includes(text) || customerName(order.userId).toLowerCase().includes(text);
+    const matchesText = !text || order.reference.toLowerCase().includes(text) || order.customer.toLowerCase().includes(text);
     return matchesText && (!filters.status || order.status === filters.status);
   });
 
   return (
-    <div>
+    <div className="orders-table">
       <PageHeader title="Commandes" subtitle="Toutes les commandes des professionnels de santé." />
 
       <div className="admin-filters">
@@ -63,6 +57,7 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      {notice && <p className="admin-success" role="status">{notice}</p>}
       <PageState status={status} isEmpty={status === 'success' && visible.length === 0} emptyText="Aucune commande ne correspond." onRetry={reload}>
         {data && (
           <DataTable caption="Commandes de tous les comptes">
@@ -79,8 +74,7 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody>
               {visible.map((order) => (
-                // Clé = compte + commande : deux comptes peuvent avoir une commande de même numéro.
-                <OrderRow key={`${order.userId}-${order.id}`} order={order} customer={customerName(order.userId)} onSaved={reload} />
+                <OrderRow key={`${order.id}-${order.status}-${order.deliveryStep}`} order={order} onSaved={onSaved} />
               ))}
             </tbody>
           </DataTable>
@@ -91,20 +85,24 @@ export default function AdminOrdersPage() {
 }
 
 // Une ligne : le statut et l'étape de livraison se modifient sur place, puis « Enregistrer ».
-function OrderRow({ order, customer, onSaved }) {
+function OrderRow({ order, onSaved }) {
   const [form, setForm] = useState({ status: order.status, deliveryStep: order.deliveryStep ?? DELIVERY_STEPS[0] });
   const [message, setMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const isLocked = order.status === 'Annulée'; // une commande annulée est définitive : plus de modification (RG17)
+  const isLocked = order.status === 'Annulée' || order.deliveryStep === 'Livrée';
+  const canCancel = !isLocked && order.deliveryStep !== 'Expédiée';
+  const stepIndex = DELIVERY_STEPS.indexOf(order.deliveryStep);
+  const changed = form.status !== order.status || (form.status === 'Validée' && form.deliveryStep !== order.deliveryStep);
 
   async function handleSave() {
     setIsSaving(true);
     setMessage('');
     try {
-      await updateOrder(order.userId, order.id, form);
-      await onSaved();
+      await updateOrder(order.id, form);
+      await onSaved(order.reference);
     } catch (error) {
       setMessage(error.message);
+    } finally {
       setIsSaving(false);
     }
   }
@@ -114,32 +112,48 @@ function OrderRow({ order, customer, onSaved }) {
       <td>
         <strong>{order.reference}</strong>
         <details className="admin-lines">
-          <summary>{order.lines.length} ligne(s)</summary>
+          <summary>Détail et historique</summary>
           <ul>
             {order.lines.map((line) => (
               <li key={line.productId}>
-                {line.quantity} × {line.name}
+                {line.quantity} × {line.name} à {formatPrice(line.priceHt)} HT · TVA {line.vatRate} % · {formatPrice(line.quantity * line.priceTtc)} TTC
               </li>
             ))}
           </ul>
-          <p>{order.deliveryAddress}</p>
+          <p>{formatPrice(order.totals.ht)} HT · TVA {formatPrice(order.totals.vat)}</p>
+          <p>Livraison · {order.deliveryAddress}</p>
+          {order.trackingNumber && <p>Suivi fictif · {order.trackingNumber}</p>}
+          {order.paymentStatus && <p>Paiement simulé · {order.paymentStatus}</p>}
+          <ul>
+            {order.history.map((event, index) => (
+              <li key={index}>
+                {formatDateTime(event.date)} · {event.status} · {event.comment}
+              </li>
+            ))}
+          </ul>
         </details>
       </td>
-      <td>{customer}</td>
-      <td>{formatDateTime(order.date)}</td>
-      <td className="is-number">{formatPrice(order.totals.ttc)}</td>
+      <td data-label="Client">{order.customer}</td>
+      <td data-label="Date">{formatDateTime(order.date)}</td>
+      <td data-label="Total TTC" className="is-number">{formatPrice(order.totals.ttc)}</td>
       <td>
         <div className="admin-inline">
           <OrderStatusBadge status={order.status} />
           <select
             aria-label={`Statut de la commande ${order.reference}`}
             value={form.status}
-            disabled={isLocked}
+            disabled={isLocked || isSaving}
             // On copie le formulaire (...form) et on remplace seulement le statut.
             onChange={(event) => setForm({ ...form, status: event.target.value })}
           >
             {Object.keys(ORDER_STATUSES).map((orderStatus) => (
-              <option key={orderStatus}>{orderStatus}</option>
+              <option
+                key={orderStatus}
+                disabled={(orderStatus === 'En attente' && order.status !== 'En attente')
+                  || (orderStatus === 'Annulée' && !canCancel)}
+              >
+                {orderStatus}
+              </option>
             ))}
           </select>
           {/* L'étape de livraison n'a de sens que pour une commande validée. */}
@@ -147,14 +161,15 @@ function OrderRow({ order, customer, onSaved }) {
             <select
               aria-label={`Livraison de la commande ${order.reference}`}
               value={form.deliveryStep}
+              disabled={isLocked || isSaving}
               onChange={(event) => setForm({ ...form, deliveryStep: event.target.value })}
             >
-              {DELIVERY_STEPS.map((step) => (
-                <option key={step}>{step}</option>
+              {DELIVERY_STEPS.map((step, index) => (
+                <option key={step} disabled={index < stepIndex || index > stepIndex + 1}>{step}</option>
               ))}
             </select>
           )}
-          <Button variant="secondary" className="btn--small" disabled={isSaving || isLocked} onClick={handleSave}>
+          <Button variant="secondary" className="btn--small" disabled={isSaving || isLocked || !changed} onClick={handleSave}>
             Enregistrer
           </Button>
         </div>

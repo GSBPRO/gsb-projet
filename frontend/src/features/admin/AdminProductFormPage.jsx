@@ -5,7 +5,7 @@ import PageState from '../../components/ui/PageState.jsx';
 import useLoader from '../../utils/useLoader.js';
 import useAuth from '../auth/useAuth.js';
 import ProductForm from '../catalogue/ProductForm.jsx';
-import { createProduct, getProductForEdit, listAllProducts, updateProduct } from '../catalogue/productManagementService.js';
+import { listAllProducts, saveProduct } from '../catalogue/productManagementService.js';
 import StockPanel from './StockPanel.jsx';
 
 // Création (/admin/produits/nouveau) et modification (/admin/produits/:productId) d'un produit (F23).
@@ -18,19 +18,15 @@ export default function AdminProductFormPage() {
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
-    const { categories, laboratories } = await listAllProducts();
+    const { products, categories, laboratories } = await listAllProducts();
     // Création : un produit vide ({}). Modification : on charge le produit existant pour pré-remplir le formulaire.
-    const product = isNew ? {} : await getProductForEdit(productId);
+    const product = isNew ? {} : products.find(item => item.id === Number(productId));
     return { categories, laboratories, product };
   }, [isNew, productId]);
   const { status, data, reload } = useLoader(load);
 
   async function handleSubmit(values) {
-    if (isNew) {
-      await createProduct(values, user);
-    } else {
-      await updateProduct(productId, values, user);
-    }
+    await saveProduct(productId, values, user.role);
     navigate('/admin/produits'); // retour à la liste une fois enregistré (si une erreur est lancée avant, on reste ici)
   }
 
@@ -41,6 +37,7 @@ export default function AdminProductFormPage() {
         {data?.product && (
           <>
             <ProductForm
+              key={productId || 'new'}
               initial={data.product}
               categories={data.categories}
               laboratories={data.laboratories}

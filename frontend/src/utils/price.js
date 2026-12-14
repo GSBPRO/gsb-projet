@@ -5,7 +5,9 @@
 // Prix TTC = prix HT + TVA, arrondi au centime (RG07).
 // vatRate est un pourcentage : 20 pour 20 %.
 export function priceWithTax(priceHt, vatRate) {
-  return Math.round(priceHt * (1 + vatRate / 100) * 100) / 100;
+  const cents = Math.round(priceHt * 100);
+  const rate = Math.round(vatRate * 100);
+  return (cents + Math.round(cents * rate / 10000)) / 100;
 }
 
 // Intl.NumberFormat est fourni par le navigateur : « 12,5 » devient « 12,50 € ».

@@ -2,12 +2,13 @@ import { Link, useParams } from 'react-router-dom';
 import DataTable from '../../components/ui/DataTable.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import PageState from '../../components/ui/PageState.jsx';
-import { formatPrice, formatVatRate, lineAmounts } from '../../utils/price.js';
+import { formatPrice, formatVatRate } from '../../utils/price.js';
 import { formatDateTime } from '../../utils/date.js';
 import DeliveryTracking from './DeliveryTracking.jsx';
 import OrderStatusBadge from './OrderStatusBadge.jsx';
 import { useOrder } from './useOrders.js';
 import './OrderDetailPage.css';
+import './OrdersTable.css';
 
 // Détail d'une commande : lignes, totaux, adresse, statut et suivi de livraison.
 // Une commande d'un autre compte donne « introuvable », comme un numéro qui n'existe pas (F20).
@@ -16,7 +17,7 @@ export default function OrderDetailPage() {
   const { status, data: order, reload } = useOrder(orderId);
 
   return (
-    <div className="order-detail">
+    <div className="order-detail orders-table">
       <PageState status={status} isEmpty={status === 'success' && !order} emptyText="Commande introuvable." onRetry={reload}>
         {order && (
           <>
@@ -27,6 +28,17 @@ export default function OrderDetailPage() {
             <section className="order-detail__card" aria-labelledby="tracking-title">
               <h2 id="tracking-title">Suivi</h2>
               <DeliveryTracking order={order} />
+              {order.trackingNumber && <p>Suivi fictif · {order.trackingNumber}</p>}
+              <details>
+                <summary>Historique du suivi</summary>
+                <ul>
+                  {order.history.map((event, index) => (
+                    <li key={index}>
+                      {formatDateTime(event.date)} · {event.status} · {event.comment}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </section>
 
             <DataTable caption="Articles de la commande">
@@ -52,13 +64,11 @@ export default function OrderDetailPage() {
                   <tr key={line.productId}>
                     <td>
                       <strong>{line.name}</strong>
-                      <br />
-                      <span className="muted">{line.format}</span>
                     </td>
-                    <td className="is-number">{formatPrice(line.priceHt)}</td>
-                    <td className="is-number">{formatVatRate(line.vatRate)}</td>
-                    <td className="is-number">{line.quantity}</td>
-                    <td className="is-number">{formatPrice(lineAmounts(line.priceHt, line.vatRate, line.quantity).ttc)}</td>
+                    <td data-label="Prix HT" className="is-number">{formatPrice(line.priceHt)}</td>
+                    <td data-label="TVA" className="is-number">{formatVatRate(line.vatRate)}</td>
+                    <td data-label="Quantité" className="is-number">{line.quantity}</td>
+                    <td data-label="Total TTC" className="is-number">{formatPrice(line.priceTtc * line.quantity)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -10,13 +10,17 @@ const LINKS_BY_ROLE = {
     { to: '/catalogue', label: 'Catalogue', menuId: CATALOGUE_MENU_ID },
     { to: '/commandes', label: 'Mes commandes' },
   ],
-  [ROLES.supplier]: [{ to: '/fournisseur/produits', label: 'Mes produits' }],
+  [ROLES.supplier]: [
+    { to: '/fournisseur/produits', label: 'Mes produits' },
+    { to: '/catalogue', label: 'Catalogue' },
+  ],
   [ROLES.admin]: [
     { to: '/admin/commandes', label: 'Commandes' },
     { to: '/admin/produits', label: 'Produits' },
     { to: '/admin/validation', label: 'Validation' },
     { to: '/admin/categories', label: 'Catégories' },
     { to: '/admin/comptes', label: 'Comptes' },
+    { to: '/catalogue', label: 'Catalogue' },
   ],
 };
 

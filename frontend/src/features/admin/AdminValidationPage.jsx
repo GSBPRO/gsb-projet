@@ -48,7 +48,7 @@ function ReviewCard({ product, categoryName, laboratory, onDone }) {
     setIsSaving(true);
     setError('');
     try {
-      await reviewProduct(product.id, decision, reason);
+      await reviewProduct(product, decision, reason);
       await onDone();
     } catch (reviewError) {
       setError(reviewError.message);

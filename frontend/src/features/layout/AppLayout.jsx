@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import loadGlassMolecule from '../home/molecule/loadGlassMolecule.js';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import usePageTransition from './usePageTransition.js';
 import './AppLayout.css';
@@ -13,10 +11,6 @@ const HERO_PAGES = ['/catalogue', '/accueil'];
 export default function AppLayout() {
   const hasHero = HERO_PAGES.includes(useLocation().pathname);
   const transition = usePageTransition();
-  // Si on arrive directement sur une autre page (session retrouvée), on précharge quand même l'accueil 3D.
-  useEffect(() => {
-    loadGlassMolecule();
-  }, []);
 
   return (
     <div className={`app-layout${hasHero ? ' app-layout--hero' : ''}`}>
@@ -27,6 +21,9 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <footer className="app-layout__footer">
+        <Link to="/informations">Mentions légales et confidentialité</Link>
+      </footer>
     </div>
   );
 }

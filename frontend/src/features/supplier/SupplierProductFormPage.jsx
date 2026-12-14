@@ -5,7 +5,7 @@ import PageState from '../../components/ui/PageState.jsx';
 import useLoader from '../../utils/useLoader.js';
 import useAuth from '../auth/useAuth.js';
 import ProductForm from '../catalogue/ProductForm.jsx';
-import { createProduct, listSupplierProducts, updateProduct } from '../catalogue/productManagementService.js';
+import { listSupplierProducts, saveProduct } from '../catalogue/productManagementService.js';
 import './SupplierPages.css';
 
 // Proposition d'un produit (/fournisseur/produits/nouveau, F29) et modification d'un de SES produits (F30).
@@ -17,14 +17,13 @@ export default function SupplierProductFormPage() {
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
-    const { products, categories } = await listSupplierProducts(user.supplierId);
+    const { products, categories } = await listSupplierProducts();
     return { categories, product: isNew ? {} : (products.find((candidate) => candidate.id === Number(productId)) ?? null) };
-  }, [isNew, productId, user.supplierId]);
+  }, [isNew, productId]);
   const { status, data, reload } = useLoader(load);
 
   async function handleSubmit(values) {
-    if (isNew) await createProduct(values, user);
-    else await updateProduct(productId, values, user);
+    await saveProduct(productId, values, user.role);
     navigate('/fournisseur/produits');
   }
 
@@ -41,6 +40,7 @@ export default function SupplierProductFormPage() {
       <PageState status={status} isEmpty={status === 'success' && !data.product} emptyText="Produit introuvable." onRetry={reload}>
         {data?.product && (
           <ProductForm
+            key={productId || 'new'}
             initial={data.product}
             categories={data.categories}
             showStock={isNew}

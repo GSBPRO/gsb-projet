@@ -5,7 +5,7 @@ import './ProductImage.css';
 export default function ProductImage({ product, laboratoryColor }) {
   if (product.image) {
     // loading="lazy" : l'image n'est téléchargée que lorsqu'elle approche de l'écran.
-    return <img className="product-image" src={product.image} alt={product.name} loading="lazy" decoding="async" />;
+    return <img className="product-image" src={product.imageThumb ?? product.image} alt={product.name} loading="lazy" decoding="async" />;
   }
 
   const initials = product.name

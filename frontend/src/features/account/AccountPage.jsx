@@ -3,7 +3,7 @@ import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import PasswordForm from '../auth/PasswordForm.jsx';
-import { roleLabel } from '../auth/roles.js';
+import { roleLabel, ROLES } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import useProfileForm from './useProfileForm.js';
 import './AccountPage.css';
@@ -27,7 +27,7 @@ export default function AccountPage() {
             <div>
               <dt>Nom</dt>
               <dd>
-                {user.title} {user.firstName} {user.lastName}
+                {user.firstName} {user.lastName}
               </dd>
             </div>
             <div>
@@ -45,14 +45,17 @@ export default function AccountPage() {
 
           {/* noValidate : on affiche NOS messages d'erreur plutôt que les bulles du navigateur. */}
           <form onSubmit={handleSubmit} noValidate>
-            <Input
-              label="Fonction"
-              name="profession"
-              maxLength={80}
-              value={values.profession} // champ « contrôlé » : sa valeur vient de l'état React, pas du navigateur
-              onChange={handleChange}
-              error={errors.profession}
-            />
+            {user.role === ROLES.professional && (
+              <Input
+                label="Profession"
+                name="profession"
+                maxLength={80}
+                required
+                value={values.profession}
+                onChange={handleChange}
+                error={errors.profession}
+              />
+            )}
             <Input
               label="Téléphone"
               type="tel"

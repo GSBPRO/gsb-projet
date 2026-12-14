@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AccountError } from './authService.js';
 import { passwordError } from './validators.js';
 import useAuth from './useAuth.js';
 
@@ -41,13 +40,12 @@ export default function usePasswordForm(onDone) {
       setValues({ current: '', next: '', confirm: '' }); // on vide les champs : un mot de passe ne doit pas rester affiché
       onDone?.(); // « ?. » : on appelle onDone seulement s'il a été fourni
     } catch (error) {
-      // Les erreurs prévues (AccountError) vont sous le bon champ ; toute autre erreur reçoit un message général.
-      if (error instanceof AccountError && error.code === 'CURRENT') {
+      if (error.code === 'CURRENT') {
         setErrors({ current: error.message });
-      } else if (error instanceof AccountError) {
+      } else if (error.code === 'RULES' || error.code === 'SAME') {
         setErrors({ next: error.message });
       } else {
-        setFormError('Le mot de passe n’a pas pu être changé. Réessayez dans un instant.');
+        setFormError(error.message);
       }
     }
     setIsSubmitting(false);

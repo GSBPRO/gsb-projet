@@ -5,7 +5,7 @@ import Reveal from '../../components/ui/Reveal.jsx';
 import loadGlassMolecule from './molecule/loadGlassMolecule.js';
 import './HeroContent.css';
 
-// Chargement à part : Three.js (lourd) est dans un fichier séparé, préchargé dès la page de connexion.
+// Le module 3D est téléchargé à l'ouverture de l'accueil professionnel.
 const GlassMolecule = lazy(loadGlassMolecule);
 
 // Les trois lignes du titre, révélées l'une après l'autre.

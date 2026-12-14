@@ -29,7 +29,7 @@ export default function CatalogueBanner({ videoSrc = null }) {
         </h1>
         <Reveal delay={0.35}>
           <p className="catalogue-banner__lead">
-            Produits validés par GSB · Prix HT et TTC détaillés · Accès réservé aux professionnels
+            Produits validés par GSB · Prix HT et TTC · Commandes réservées aux professionnels de santé
           </p>
         </Reveal>
       </div>

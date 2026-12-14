@@ -15,6 +15,7 @@ import ConfirmationPage from './features/orders/ConfirmationPage.jsx';
 import HomePage from './features/home/HomePage.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import InformationPage from './pages/InformationPage.jsx';
 import OrderDetailPage from './features/orders/OrderDetailPage.jsx';
 import OrdersPage from './features/orders/OrdersPage.jsx';
 import ProductPage from './features/catalogue/ProductPage.jsx';
@@ -28,6 +29,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/connexion" replace />} />
       <Route path="/connexion" element={<LoginPage />} />
+      <Route path="/informations" element={<InformationPage />} />
       {/* Première connexion : hors de la protection, sinon elle renverrait vers elle-même (F04, RG04). */}
       <Route path="/mot-de-passe" element={<ChangePasswordPage />} />
 
@@ -41,12 +43,12 @@ export default function App() {
       >
         {/* Commune aux trois profils. */}
         <Route path="/compte" element={<AccountPage />} />
+        <Route path="/catalogue" element={<CataloguePage />} />
+        <Route path="/catalogue/:productId" element={<ProductPage />} />
 
         {/* Professionnel de santé */}
         <Route element={<ProtectedRoute roles={[ROLES.professional]} />}>
           <Route path="/accueil" element={<HomePage />} />
-          <Route path="/catalogue" element={<CataloguePage />} />
-          <Route path="/catalogue/:productId" element={<ProductPage />} />
           <Route path="/panier" element={<CartPage />} />
           <Route path="/commande" element={<CheckoutPage />} />
           <Route path="/commande/confirmation/:orderId" element={<ConfirmationPage />} />

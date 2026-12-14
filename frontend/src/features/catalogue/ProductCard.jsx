@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatPrice, priceWithTax } from '../../utils/price.js';
+import { formatPrice } from '../../utils/price.js';
 import ProductImage from './ProductImage.jsx';
 import './ProductCard.css';
 
@@ -10,7 +10,7 @@ export default function ProductCard({ product, laboratory, categoryName, index }
   const isOutOfStock = product.stock === 0;
   // Sans photo d'ambiance, certains produits réutilisent leur photo, très floutée, comme fond coloré au survol.
   const isBlurred = !product.ambiance && product.blurredAmbiance;
-  const ambianceSrc = product.ambiance ?? (isBlurred ? product.image : null);
+  const ambianceSrc = product.ambiance ?? (isBlurred ? product.imageThumb ?? product.image : null);
 
   return (
     <article className="product-card" style={{ '--card-index': Math.min(index, 12) }}>
@@ -18,7 +18,6 @@ export default function ProductCard({ product, laboratory, categoryName, index }
       <Link
         to={`/catalogue/${product.id}`}
         className={`product-card__button${ambianceSrc ? ' product-card__button--ambiance' : ''}`}
-        aria-label={`${product.name} : voir la fiche`}
       >
         {/* Photo d'ambiance révélée au survol. Décorative : alt vide, le nom est déjà sur la carte. */}
         {ambianceSrc && (
@@ -34,7 +33,7 @@ export default function ProductCard({ product, laboratory, categoryName, index }
         <span className="product-card__tag">{categoryName}</span>
         {isOutOfStock && <span className="product-card__soldout">Rupture</span>}
 
-        <span className="product-card__visual">
+        <span className="product-card__visual" aria-hidden="true">
           <ProductImage product={product} laboratoryColor={laboratory?.color} />
         </span>
 
@@ -43,7 +42,7 @@ export default function ProductCard({ product, laboratory, categoryName, index }
           <span className="product-card__format">{product.format}</span>
         </span>
         <span className="product-card__caption">
-          {laboratory?.name} · {formatPrice(priceWithTax(product.priceHt, product.vatRate))} TTC
+          {laboratory?.name} · {formatPrice(product.priceTtc)} TTC
         </span>
       </Link>
     </article>

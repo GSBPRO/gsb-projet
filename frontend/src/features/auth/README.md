@@ -1,14 +1,13 @@
 # Connexion (`features/auth`)
 
-Connexion **fictive** pour l'instant : elle sera remplacée par l'API Express à la fin du front.
+Le serveur Express vérifie la connexion et conserve la session dans MySQL. Un cookie HttpOnly accompagne les requêtes. [Routes et règles de session](../../../../backend/src/features/auth/README.md)
 
 | Fichier | Rôle |
 |---|---|
 | `LoginPage.jsx` + `.css` | l'écran de connexion (formulaire, œil du mot de passe, bouton goutte) |
 | `useLoginForm.js` | la logique du formulaire : valeurs, vérification, envoi, redirection |
-| `validators.js` | vérifie le format d'un e-mail (aide l'utilisateur, ne protège rien) |
-| `authService.js` | vérifie les identifiants et garde la session (sera remplacé par l'API) |
-| `mockUsers.js` | les comptes de démo : un par profil, dont un à première connexion (à supprimer avec la connexion fictive) |
+| `validators.js` | vérifie les formats de l'e-mail, du mot de passe et du téléphone |
+| `authService.js` | interroge l’API pour la session, le profil et le mot de passe |
 | `roles.js` | les trois profils (Professionnel, Fournisseur, Administrateur), leur page d'accueil et leur libellé |
 | `ChangePasswordPage.jsx` | la page de première connexion : mot de passe à changer avant tout (F04, RG04) |
 | `PasswordForm.jsx` + `.css`, `usePasswordForm.js` | le formulaire de changement de mot de passe (aussi utilisé dans « Mon compte ») |
@@ -16,4 +15,4 @@ Connexion **fictive** pour l'instant : elle sera remplacée par l'API Express à
 | `useAuth.js` | raccourci pour lire l'utilisateur connecté |
 | `ProtectedRoute.jsx` | renvoie vers la connexion si on n'est pas connecté, vers le changement de mot de passe s'il est provisoire, vers son accueil si le profil ne convient pas |
 
-**Comptes de démo** : voir `mockUsers.js`. Les changements faits pendant la démo (mot de passe, profil, comptes créés) restent en mémoire jusqu'à l'actualisation.
+Les comptes de démonstration sont créés par `npm run comptes-demo` depuis `backend/`. Le contexte React interroge `/api/auth/session` à chaque chargement. Une réponse 401 sur une route protégée ferme l’espace dans le navigateur.

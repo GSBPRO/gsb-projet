@@ -6,7 +6,7 @@ import './CartSummary.css';
 
 // Récapitulatif du panier : totaux HT, TVA par taux et TTC (F13 à F15), avertissements de stock (F16)
 // et actions (ajuster, vider, passer commande).
-export default function CartSummary({ totals, itemCount, stockIssues, onAdjustStock, onClear }) {
+export default function CartSummary({ totals, itemCount, busy, stockIssues, onAdjustStock, onClear }) {
   // Vider le panier efface tout : on demande une confirmation, sans fenêtre du navigateur (elles gênent les tests et l'accessibilité).
   const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   const hasStockIssues = stockIssues.length > 0;
@@ -47,15 +47,15 @@ export default function CartSummary({ totals, itemCount, stockIssues, onAdjustSt
               </li>
             ))}
           </ul>
-          <Button variant="secondary" fullWidth onClick={onAdjustStock}>
+          <Button variant="secondary" fullWidth disabled={busy} onClick={onAdjustStock}>
             Ajuster les quantités au stock
           </Button>
         </div>
       )}
 
       {/* Un lien ne peut pas être désactivé : tant que le stock pose problème, on affiche un vrai bouton grisé. */}
-      {hasStockIssues ? (
-        <Button fullWidth disabled title="Corrigez le stock pour continuer">
+      {hasStockIssues || busy ? (
+        <Button fullWidth disabled title={busy ? "Mise à jour du panier" : "Corrigez le stock pour continuer"}>
           Passer commande
         </Button>
       ) : (
@@ -70,6 +70,7 @@ export default function CartSummary({ totals, itemCount, stockIssues, onAdjustSt
           <div>
             <Button
               variant="secondary"
+              disabled={busy}
               onClick={() => {
                 onClear();
                 setIsConfirmingClear(false);
@@ -83,7 +84,7 @@ export default function CartSummary({ totals, itemCount, stockIssues, onAdjustSt
           </div>
         </div>
       ) : (
-        <button type="button" className="cart-summary__clear" onClick={() => setIsConfirmingClear(true)}>
+        <button type="button" className="cart-summary__clear" disabled={busy} onClick={() => setIsConfirmingClear(true)}>
           Vider le panier
         </button>
       )}

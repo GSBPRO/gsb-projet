@@ -7,7 +7,7 @@ import PageHeader from '../../components/ui/PageHeader.jsx';
 import PageState from '../../components/ui/PageState.jsx';
 import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import useLoader from '../../utils/useLoader.js';
-import { formatPrice, priceWithTax } from '../../utils/price.js';
+import { formatPrice } from '../../utils/price.js';
 import StockBadge from '../catalogue/StockBadge.jsx';
 import { listAllProducts } from '../catalogue/productManagementService.js';
 import { deleteProduct, setProductActive } from './adminCatalogueService.js';
@@ -97,19 +97,19 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {visible.map((product) => (
-                <tr key={product.id}>
+                <tr className="product-row" key={product.id}>
                   <td>
                     <strong>{product.name}</strong>
                     <br />
                     <span className="muted">{product.format}</span>
                   </td>
-                  <td>{nameOf(data.categories, product.categoryId)}</td>
-                  <td>{nameOf(data.laboratories, product.laboratoryId)}</td>
-                  <td className="is-number">{formatPrice(priceWithTax(product.priceHt, product.vatRate))}</td>
-                  <td>
+                  <td data-label="Catégorie">{nameOf(data.categories, product.categoryId)}</td>
+                  <td data-label="Fournisseur">{nameOf(data.laboratories, product.laboratoryId)}</td>
+                  <td className="is-number" data-label="Prix TTC">{formatPrice(product.priceTtc)}</td>
+                  <td data-label="Stock">
                     {product.stock} <StockBadge stock={product.stock} />
                   </td>
-                  <td>
+                  <td data-label="Statut">
                     <StatusBadge tone={VALIDATION_TONES[product.validationStatus] ?? 'neutral'}>{product.validationStatus}</StatusBadge>{' '}
                     {!product.active && <StatusBadge tone="neutral">Désactivé</StatusBadge>}
                   </td>

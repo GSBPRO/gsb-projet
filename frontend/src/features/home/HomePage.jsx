@@ -5,11 +5,9 @@ import useReadyWithTimeout from '../loader/useReadyWithTimeout.js';
 import HomeHero from './HomeHero.jsx';
 import HomeVideoBand from './HomeVideoBand.jsx';
 
-// 4 secondes au maximum : même si la 3D ne se charge pas, la page finit toujours par s'afficher.
-const MAX_LOADING_MS = 4000;
-// Durée minimale de l'écran de chargement à la première arrivée : le temps que la molécule
-// de points se forme entièrement (environ 2,3 s) puis « respire » un instant.
-const FIRST_VISIT_MIN_MS = 2800;
+// La navigation doit rester disponible même si la 3D met du temps à démarrer.
+const MAX_LOADING_MS = 1500;
+const FIRST_VISIT_MIN_MS = 350;
 
 // Gardé en dehors du composant : vrai dès que l'écran de chargement a été montré une fois.
 // Les visites suivantes de l'accueil n'imposent plus d'attente.
@@ -31,7 +29,7 @@ export default function HomePage() {
       {/* Première arrivée : on sait que le chargement dure, le loader s'affiche donc tout de suite. */}
       <PageLoader isVisible={!isReady} showImmediately={minLoadingMs > 0} />
       <HomeVideoBand />
-      <HomeHero userName={`${user.title} ${user.lastName}`} onMoleculeReady={markReady} isRevealed={isReady} />
+      <HomeHero userName={`${user.firstName} ${user.lastName}`} onMoleculeReady={markReady} isRevealed={isReady} />
     </>
   );
 }

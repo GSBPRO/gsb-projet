@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import Logo from '../../components/ui/Logo.jsx';
-import loadGlassMolecule from '../home/molecule/loadGlassMolecule.js';
 import EyeIcon from '../../components/icons/EyeIcon.jsx';
 import LiquidBackground from '../../components/effects/LiquidBackground.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -17,12 +16,6 @@ export default function LoginPage() {
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useLoginForm();
   // showPassword : true = on voit le mot de passe en clair (bouton œil), false = points masqués.
   const [showPassword, setShowPassword] = useState(false);
-
-  // Préchargement : la molécule 3D de l'accueil se télécharge pendant qu'on tape son mot de passe.
-  // Le tableau vide [] veut dire : une seule fois, quand la page s'affiche.
-  useEffect(() => {
-    loadGlassMolecule();
-  }, []);
 
   // Déjà connecté : inutile de revoir le formulaire.
   if (user) {
@@ -96,6 +89,7 @@ export default function LoginPage() {
 
         <footer className="login__footer">
           <p>Mot de passe oublié ? Contactez votre administrateur GSB.</p>
+          <a href="/informations">Mentions légales et confidentialité</a>
         </footer>
       </main>
     </div>

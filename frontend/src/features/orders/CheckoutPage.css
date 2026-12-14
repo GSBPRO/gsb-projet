@@ -11,6 +11,8 @@
 
 /* Mobile d'abord : récapitulatif puis formulaire (order). Ordinateur : formulaire à gauche, récapitulatif à droite. */
 .checkout-page__layout {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   display: grid;
   gap: var(--space-3);
   align-items: start;

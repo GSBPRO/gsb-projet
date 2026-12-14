@@ -8,7 +8,7 @@ import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import useLoader from '../../utils/useLoader.js';
 import { ROLES } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
-import { listUsers, setUserActive } from './adminUserService.js';
+import { deleteUser, listUsers, setUserActive } from './adminUserService.js';
 import UserForm from './UserForm.jsx';
 import './AdminPages.css';
 
@@ -16,40 +16,56 @@ import './AdminPages.css';
 // Il n'y a pas d'inscription sur le site : seul l'administrateur crée des comptes (F02).
 export default function AdminAccountsPage() {
   // « user: currentAdmin » : on renomme pour ne pas confondre l'admin connecté avec les comptes de la liste.
-  const { user: currentAdmin } = useAuth();
+  const { user: currentAdmin, refreshAccount } = useAuth();
   // useLoader charge les comptes et donne l'état (chargement, erreur, succès), les données et reload pour recharger.
   const { status, data, reload } = useLoader(listUsers);
   // editing : null (rien), 'new' (création) ou le compte en cours de modification.
   const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState('');
 
-  async function handleToggle(user) {
+  async function changeStatus(user, remove = false) {
+    if (busy) return;
+    const name = `${user.firstName} ${user.lastName}`;
+    if (remove && !window.confirm(`Supprimer définitivement le compte de ${name} ?`)) return;
+    if (!remove && user.active && !window.confirm(`Désactiver le compte de ${name} et fermer ses sessions ?`)) return;
     setMessage('');
+    setBusy(true);
     try {
-      await setUserActive(user.id, !user.active, currentAdmin.id); // !user.active : on inverse l'état actuel
-      await reload(); // on recharge la liste pour afficher le nouveau statut
+      if (remove) await deleteUser(user.id);
+      else await setUserActive(user.id, !user.active);
+      await reload();
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setBusy(false);
     }
   }
 
-  async function handleSaved() {
+  async function handleSaved(account) {
+    refreshAccount(account);
     setEditing(null);
+    setMessage('');
     await reload();
   }
 
+  const filteredUsers = data?.users.filter((user) =>
+    `${user.firstName} ${user.lastName} ${user.email} ${user.role}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   const laboratoryName = (id) => data.laboratories.find((laboratory) => laboratory.id === id)?.name;
 
   return (
     <div>
       <PageHeader title="Comptes" subtitle="Les professionnels, fournisseurs et administrateurs.">
-        {!editing && <Button onClick={() => setEditing('new')}>Créer un compte</Button>}
+        {!editing && <Button disabled={busy || !data} onClick={() => setEditing('new')}>Créer un compte</Button>}
       </PageHeader>
 
       {editing && data && (
         <UserForm
           key={editing === 'new' ? 'new' : editing.id} // une clé différente par compte : le formulaire repart de zéro quand on en change
           user={editing === 'new' ? null : editing}
+          isSelf={editing.id === currentAdmin.id}
           laboratories={data.laboratories}
           onSaved={handleSaved}
           onCancel={() => setEditing(null)}
@@ -62,7 +78,10 @@ export default function AdminAccountsPage() {
         </p>
       )}
 
-      <PageState status={status} isEmpty={status === 'success' && data.users.length === 0} emptyText="Aucun compte." onRetry={reload}>
+      <div className="admin-filters">
+        <Input label="Rechercher un compte" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </div>
+      <PageState status={status} isEmpty={filteredUsers?.length === 0} emptyText="Aucun compte." onRetry={reload}>
         {data && (
           <DataTable caption="Comptes utilisateurs">
             <thead>
@@ -75,11 +94,11 @@ export default function AdminAccountsPage() {
               </tr>
             </thead>
             <tbody>
-              {data.users.map((user) => (
+              {filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td>
                     <strong>
-                      {user.title} {user.firstName} {user.lastName}
+                      {user.firstName} {user.lastName}
                     </strong>
                   </td>
                   <td>{user.email}</td>
@@ -93,15 +112,20 @@ export default function AdminAccountsPage() {
                   </td>
                   <td>
                     <div className="data-table__actions">
-                      <Button variant="secondary" className="btn--small" onClick={() => setEditing(user)}>
+                      <Button variant="secondary" className="btn--small" disabled={busy || Boolean(editing)} onClick={() => setEditing(user)}>
                         Modifier<span className="visually-hidden"> {user.firstName} {user.lastName}</span>
                       </Button>
                       {/* Pas de bouton sur son propre compte : un admin ne peut pas se désactiver lui-même. */}
                       {user.id !== currentAdmin.id && (
-                        <Button variant={user.active ? 'danger' : 'secondary'} className="btn--small" onClick={() => handleToggle(user)}>
-                          {user.active ? 'Désactiver' : 'Activer'}
-                          <span className="visually-hidden"> {user.firstName} {user.lastName}</span>
-                        </Button>
+                        <>
+                          <Button variant="secondary" className="btn--small" disabled={busy || Boolean(editing)} onClick={() => changeStatus(user)}>
+                            {user.active ? 'Désactiver' : 'Activer'}
+                            <span className="visually-hidden"> {user.firstName} {user.lastName}</span>
+                          </Button>
+                          <Button variant="danger" className="btn--small" disabled={busy || Boolean(editing)} onClick={() => changeStatus(user, true)}>
+                            Supprimer<span className="visually-hidden"> {user.firstName} {user.lastName}</span>
+                          </Button>
+                        </>
                       )}
                     </div>
                   </td>

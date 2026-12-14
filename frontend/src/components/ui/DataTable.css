@@ -1,6 +1,8 @@
 /* Tableau commun aux pages de liste (commandes, produits, comptes…).
    Le conteneur défile horizontalement sur petit écran plutôt que de casser la page. */
 .data-table {
+  /* Les libellés .visually-hidden restent dans la zone de défilement du tableau. */
+  position: relative;
   overflow-x: auto;
   border-radius: var(--radius-lg);
   background: var(--color-white);
@@ -42,4 +44,54 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+}
+
+/* Sur mobile, une ligne produit tient dans la largeur de l'écran, actions comprises.
+   Les en-têtes restent accessibles aux lecteurs d'écran. */
+@media (max-width: 760px) {
+  .data-table:has(.product-row) table,
+  .data-table:has(.product-row) tbody {
+    display: block;
+  }
+
+  .data-table:has(.product-row) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .data-table .product-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .data-table .product-row + .product-row {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .data-table .product-row > td {
+    border: 0;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .product-row td:first-child,
+  .product-row td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .product-row td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
 }

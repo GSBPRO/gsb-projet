@@ -20,10 +20,10 @@ export default function ProductForm({
   cancelTo,
   submitLabel,
 }) {
-  const { values, errors, formError, isSubmitting, handleChange, handleImageChange, handleSubmit } = useProductForm(
+  const { values, errors, formError, isSubmitting, reading, handleChange, handleImageChange, handleSubmit } = useProductForm(
     initial,
     onSubmit,
-    { requireImage, validateStock: showStock },
+    { requireImage, validateStock: showStock, categories, laboratories },
   );
   const imageId = useId();
 
@@ -36,7 +36,7 @@ export default function ProductForm({
       <div className="product-form__row">
         <SelectField label="Catégorie" name="categoryId" value={values.categoryId} onChange={handleChange} error={errors.categoryId} placeholder="Choisir…">
           {categories.map((category) => (
-            <option key={category.id} value={category.id}>
+            <option key={category.id} value={category.id} disabled={!category.active && initial.categoryId !== category.id}>
               {category.name}
             </option>
           ))}
@@ -70,7 +70,7 @@ export default function ProductForm({
         <label htmlFor={imageId} className="field__label">
           Image{requireImage && <span aria-hidden="true"> *</span>}
         </label>
-        <input id={imageId} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} aria-invalid={errors.image ? 'true' : 'false'} />
+        <input id={imageId} type="file" disabled={reading || isSubmitting} accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} aria-invalid={errors.image ? 'true' : 'false'} />
         <p className="product-form__hint">JPEG, PNG ou WebP, 3 Mo maximum.</p>
         {values.image && <img className="product-form__preview" src={values.image} alt="Aperçu du produit" />}
         {errors.image && <p className="field__error">{errors.image}</p>}
@@ -83,8 +83,8 @@ export default function ProductForm({
       )}
 
       <div className="product-form__actions">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Enregistrement…' : submitLabel}
+        <Button type="submit" disabled={isSubmitting || reading}>
+          {reading ? 'Lecture de l’image…' : isSubmitting ? 'Enregistrement…' : submitLabel}
         </Button>
         <ButtonLink to={cancelTo} variant="secondary">
           Annuler
