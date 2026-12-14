@@ -1,5 +1,7 @@
 # Feuille de route — développement
 
+> Ce document retrace la construction du prototype. Pour la version intégrée du 14 décembre 2026, suivre le [guide d’installation](../README.md), [l’architecture](Architecture.md) et les [résultats de recette](Recette.md).
+
 Plan étape par étape pour passer de la conception au code. **On commence par le front**, avec des données fictives (mock) : l'interface est testable sans attendre l'API. Le back-end arrive ensuite et remplace les mocks sans toucher aux composants.
 
 Principe : chaque étape se termine par quelque chose qui tourne dans le navigateur.

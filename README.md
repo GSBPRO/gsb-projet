@@ -1,117 +1,67 @@
-# GSB Projet — Plateforme e-commerce Galaxy Swiss Bourdin
+# GSB · Boutique des professionnels de santé
 
-Application web permettant au laboratoire pharmaceutique **GSB** de proposer à ses
-professionnels de santé (médecins, pharmaciens...) un catalogue de médicaments,
-un système de commande en ligne et un espace d'administration.
+GSB est un projet de BTS SIO SLAM. Un fournisseur propose une fiche produit, un administrateur la valide, puis un professionnel de santé peut commander et suivre sa livraison. La base MySQL conserve les comptes, paniers, commandes et mouvements de stock. Le paiement et la livraison sont simulés.
 
-Sujet de labo : voir `docs/sujet.pdf` (à ajouter) — synthèse ci-dessous.
+**Remise le 31 décembre 2026.** La version intégrée se trouve dans `gsb/finition-bts`. La [version du 14 décembre avant intégration](https://github.com/GSBPRO/gsb-projet/tree/sauvegarde/2026-12-14-avant-travaux) reste accessible.
 
-📄 [Cahier des charges](docs/Cahier_des_charges_GSB.docx) — historique des versions dans les commits de ce fichier.
-🗂️ [Dictionnaire de données](docs/GSB_Dictionnaire_de_donnees.png) (source éditable : [.drawio](docs/GSB_Dictionnaire_de_donnees.drawio)) — 13 tables, 84 attributs.
+## Installer la démonstration
 
-## Stack imposée
+Sur un poste avec Git, Node.js 24 LTS à jour ou Node.js 25, npm et **MySQL 8.4** démarré localement sur le port 3306. Prévoir un compte MySQL d’installation capable de créer une base et un utilisateur. Les commandes suivantes partent du dossier où installer la copie.
 
-| Couche | Techno |
+```powershell
+git clone --branch gsb/finition-bts https://github.com/GSBPRO/gsb-projet.git
+Set-Location gsb-projet
+npm ci --prefix frontend
+npm run build --prefix frontend
+Set-Location backend
+npm ci
+npm run installer
+npm run comptes-demo
+npm start
+```
+
+Ouvrir [la boutique](http://localhost:3000) et vérifier [l’état du serveur et de MySQL](http://localhost:3000/api/health). Express sert les pages compilées et les 44 routes de l’API. Pour relancer la démonstration, démarrer MySQL puis exécuter `npm start` depuis `backend`. Une recompilation du front est nécessaire après une modification de ses sources.
+
+L’installateur crée une base neuve `gsb`, applique trois migrations, charge 40 produits et 200 visuels, puis génère le compte SQL limité et le fichier local `backend/.env`. Le script des comptes demande les mots de passe dans le terminal. En présence d’une base existante ou d’un autre port, suivre le [guide de mise à jour et de sauvegarde](database/README.md).
+
+| Compte de démonstration | Parcours |
 |---|---|
-| Front-end | React |
-| Back-end | Node.js + API REST |
-| Base de données | SGBD relationnel (MCD/MLD/MPD — méthode Merise) |
-| Gestion de projet | GitHub Issues + Projects |
+| `lina.martin@gsb-demo.fr` | Rechercher un article, le commander et consulter son historique |
+| `paul.durand@gsb-demo.fr` | Changer le mot de passe provisoire avant de consulter le catalogue |
+| `marc.dubois@aster-demo.fr` | Proposer ou modifier une fiche du laboratoire Aster |
+| `admin@gsb-demo.fr` | Vérifier les propositions, les comptes, les stocks et les commandes |
 
-## Calendrier
+## Développer et tester
 
-Début : 16 septembre 2026 — Remise : **31 décembre 2026** (3,5 mois).
+En développement, régler `FRONT_ORIGIN=http://localhost:5173` dans `backend/.env`. Depuis la racine, lancer `npm run dev --prefix backend` et `npm run dev --prefix frontend` dans deux terminaux. Ouvrir [le site Vite](http://localhost:5173). Pour repasser à la version compilée, rétablir `FRONT_ORIGIN=http://localhost:3000` et relancer Express.
 
-## Feuille de route (6 phases)
-
-Le détail de chaque phase (tâches, sous-tâches, critères de fin) est dans les
-[Milestones](../../milestones) et les [Issues](../../issues) du dépôt. Ce découpage reprend
-exactement celui du cahier des charges (section "Organisation du projet").
-
-| # | Phase | Part | Échéance |
-|---|---|---|---|
-| 1 | Analyse | 15% | 02/10/2026 |
-| 2 | Conception | 20% | 23/10/2026 |
-| 3 | Développement du socle | 20% | 13/11/2026 |
-| 4 | Développement métier | 25% | 09/12/2026 |
-| 5 | Tests et corrections | 15% | 25/12/2026 |
-| 6 | Livraison | 5% | 31/12/2026 |
-
-### 1. Analyse ✅
-Recueillir les exigences et besoins.
-- ✅ Rédiger / finaliser le cahier des charges (`docs/Cahier_des_charges_GSB.docx`)
-- ✅ Lister les besoins fonctionnels et non fonctionnels
-- ✅ Identifier les profils utilisateurs (professionnel de santé, fournisseur, administrateur)
-- ✅ Définir les contraintes techniques et organisationnelles
-
-### 2. Conception
-Architecturer et maquettiser.
-- ✅ Modèle Conceptuel de Données (MCD)
-- ✅ Modèle Logique de Données (MLD)
-- ✅ Modèle Physique de Données (MPD) + script SQL ([`docs/MPD.md`](docs/MPD.md), [`database/schema.sql`](database/schema.sql))
-- ✅ Maquettes des écrans principaux : 43 pages ordinateur, 16 pages mobile et prototype interactif ([`docs/maquettes/`](docs/maquettes/), voir `LISEZ-MOI.txt`)
-- Architecture technique (arborescence front/back, routes API)
-- Diagramme de Gantt
-
-### 3. Développement du socle
-Authentification, rôles, base MySQL, structure React/Express.
-- Setup back-end Node.js + API, setup front-end React
-- Authentification sécurisée
-- Espace personnel
-
-### 4. Développement métier
-Catalogue, panier, commandes, administration, fournisseurs, recherche.
-- Catalogue de médicaments, panier et commandes, historique
-- Interface d'administration, gestion des fournisseurs
-- Recherche et filtrage
-
-### 5. Tests et corrections
-Tests fonctionnels, sécurité, intégration, correction des anomalies.
-
-### 6. Livraison
-Jeu de données, documentation, démonstration, préparation de la soutenance.
-
-## Fonctionnalités attendues (epics)
-
-1. **Authentification sécurisée** — comptes créés uniquement par l'admin, changement de mot de passe obligatoire à la première connexion
-2. **Espace personnel** — consultation/modification des infos utilisateur
-3. **Catalogue de médicaments** — par catégories, fiche produit (nom, description, image, prix HT/TTC)
-4. **Panier** — ajout/retrait, quantités, récapitulatif HT/TTC, validation → commande
-5. **Historique des commandes** — liste + détail
-6. **Interface d'administration** — CRUD comptes, CRUD produits, consultation des commandes
-7. **Gestion des fournisseurs** — comptes dédiés pour ajouter/gérer leurs produits, sous contrôle admin
-8. **Recherche et filtrage** — par catégorie, nom, etc.
-
-## Livrables
-
-- [ ] Code source complet (front + back + script BDD)
-- [x] ✅ Cahier des charges
-- [x] ✅ Modèles Merise (MCD, MLD, MPD)
-- [x] ✅ Maquettes et prototype interactif ([`docs/maquettes/`](docs/maquettes/))
-- [ ] Diagramme de Gantt
-- [ ] Démonstration de l'application
-
-## Aperçu des maquettes
-
-Prototype interactif : ouvrir [`docs/maquettes/GSB_Canva_Prototype_interactif.html`](docs/maquettes/GSB_Canva_Prototype_interactif.html) dans un navigateur (aucune installation nécessaire).
-
-**Ordinateur** (43 pages)
-
-![Aperçu maquette ordinateur](docs/maquettes/apercu-canva-desktop.png)
-
-**Mobile** (16 pages)
-
-![Aperçu maquette mobile](docs/maquettes/apercu-canva-mobile.png)
-
-## Développement
-
-Plan étape par étape : [`docs/FEUILLE_DE_ROUTE_CODE.md`](docs/FEUILLE_DE_ROUTE_CODE.md). **Où on en est : [`docs/AVANCEMENT_FRONT.md`](docs/AVANCEMENT_FRONT.md).** On commence par le front avec des données fictives, puis on branche le back-end.
-
-## Structure du dépôt (à venir)
-
+```powershell
+npm test --prefix backend
+node frontend/scripts/verify-product-galleries.mjs --all
+npm audit --prefix backend
+npm audit --prefix frontend
 ```
-docs/           cahier des charges, Merise, Gantt
-backend/        API Node.js
-frontend/       application React
-database/       scripts SQL
-```
+
+Pour la recette, depuis `backend`, lancer une seule fois `npm run installer -- --test` puis `npm run test:api`. Le second environnement utilise `gsb_test` et `.env.test`. Les tests génèrent leurs comptes et articles temporaires.
+
+## Dossier de BTS
+
+| Besoin | Documents |
+|---|---|
+| Comprendre les besoins | [Cahier des charges](docs/Cahier_des_charges_GSB.docx) · [Maquettes et prototype](docs/maquettes/) |
+| Expliquer le code | [Architecture et parcours](docs/Architecture.md) · [API](docs/API.md) · [React](frontend/src/README.md) · [Express](backend/src/README.md) |
+| Présenter les données | [MCD, MLD et dictionnaire](docs/Merise.md) · [Modèle Draw.io](docs/GSB_Dictionnaire_de_donnees.drawio) · [MPD](docs/MPD.md) |
+| Suivre le projet | [Gantt et avancement](docs/Planning.md) · [Tickets GitHub](https://github.com/GSBPRO/gsb-projet/issues) |
+| Vérifier et présenter | [Recette](docs/Recette.md) · [Démonstration et questions du jury](docs/Soutenance.md) · [Données de démonstration](docs/Donnees.md) |
+
+## Application du 14 décembre
+
+![Accueil du professionnel de santé avec le compte de démonstration](docs/captures/accueil.png)
+
+[Fiche produit et prix TTC](docs/captures/fiche.png) · [Gestion du stock sur téléphone](docs/captures/stock-mobile.png)
+
+## Aperçu des maquettes d’origine
+
+![Maquettes ordinateur](docs/maquettes/apercu-canva-desktop.png)
+
+![Maquettes mobile](docs/maquettes/apercu-canva-mobile.png)

@@ -1,5 +1,7 @@
 # Feuille de route — back-end GSB (Node.js + Express + MySQL)
 
+> **Version intégrée du 14 décembre 2026** · Les phases 1 à 10 ont été intégrées dans `gsb/finition-bts`. Les vérifications de la phase 11 sont consignées dans [Recette](Recette.md). Les documents de la phase 12 et les validations restant à organiser figurent dans le [planning](Planning.md). Les sections ci-dessous conservent le plan initial et les décisions du 30 novembre pour retracer le développement.
+
 Créée le 25/11/2026. Remise du projet : **31/12/2026**.
 Référence : `docs/Cahier_des_charges_GSB.docx` (F01-F37, RG01-RG20, NF01-NF13) et les règles de `FRYDAY.md`.
 
@@ -12,7 +14,7 @@ Pour chaque étape, on suit la méthode FRYDAY : ce qu'on fait et pourquoi → l
 
 ---
 
-## Où on en est (30/11/2026)
+## État historique du 30 novembre 2026
 
 **2 phases sur 12 sont terminées et testées. Reprendre à l'étape 3.1.**
 

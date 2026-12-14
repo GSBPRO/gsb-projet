@@ -1,4 +1,8 @@
-# Où on en est — front (mis à jour le 16/11/2026)
+# Interface React · intégration du 14 décembre 2026
+
+L’interface charge les données de MySQL via [les routes Express](API.md). Le catalogue, le panier, les comptes et les commandes sont partagés selon le rôle et la session. Les 40 produits d’origine conservent leurs cinq visuels chacun. Les comptes se créent avec le [guide d’installation](../README.md). [Résultats de recette](Recette.md)
+
+## Archive du prototype du 16 novembre 2026
 
 Le front tourne sur des **données fictives** (aucun back-end). Lancer : `cd frontend && npm install && npm run dev`, puis http://localhost:5173.
 
