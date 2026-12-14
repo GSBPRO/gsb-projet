@@ -1,63 +1,27 @@
-# API GSB (back-end)
+# Serveur GSB
 
-Node.js + Express 5 + MySQL 8. Plan : [`docs/FEUILLE_DE_ROUTE_BACK.md`](../docs/FEUILLE_DE_ROUTE_BACK.md).
-Base de données : [`database/README.md`](../database/README.md).
+Le serveur Express fournit les routes métier et sert la version compilée de React depuis `frontend/dist`. Il se connecte à MySQL par un compte limité aux données d’une seule base. [Installation de la démo](../README.md) · [Guide MySQL](../database/README.md) · [Liste des routes](../docs/API.md)
 
-## Lancer l'API
+## Commandes depuis backend
 
-À faire une fois, avec la base déjà installée :
-
-1. `npm install`
-2. Copier `.env.example` en `.env`, choisir `DB_PASSWORD` et vérifier `FRONT_ORIGIN` (l'adresse du front). **`.env` ne va jamais dans Git.**
-3. `npm run compte-api`
-
-Ensuite, à chaque fois : `npm run dev`, puis ouvrir <http://127.0.0.1:3000/api/health>.
-
-Avec le front : lancer aussi `npm run dev` dans `frontend/`, puis ouvrir <http://localhost:5173>. Vite relaie les adresses `/api` vers l'API (`frontend/vite.config.js`).
-
-| Commande | Rôle |
+| Commande | Fonction |
 |---|---|
-| `npm run dev` | lance l'API et la relance à chaque modification |
-| `npm start` | lance l'API une fois |
-| `npm run compte-api` | crée le compte MySQL de l'API, limité à la lecture et à l'écriture dans `gsb` |
-| `npm run comptes-demo` | crée les comptes de démonstration (mots de passe tapés au clavier) |
+| `npm ci` | Installe les versions enregistrées dans le fichier de verrouillage |
+| `npm run installer` | Crée une base neuve, charge le catalogue et génère le fichier privé `.env` |
+| `npm run comptes-demo` | Ajoute les quatre comptes de démonstration avec les mots de passe choisis au clavier |
+| `npm run compte-api` | Configure manuellement le compte SQL indiqué dans `.env` en réinitialisant ses droits. Réservé à une installation manuelle |
+| `npm start` | Démarre sur l’adresse locale définie dans le fichier de configuration |
+| `npm run dev` | Redémarre le processus Node après une modification |
+| `npm test` | Lance les tests unitaires. Les parcours MySQL nécessitent la base de test |
+| `npm run installer -- --test` | Prépare une base `gsb_test` et un compte SQL dédiés aux tests |
+| `npm run test:api` | Exécute les parcours d’intégration sur cette base |
 
-## Organisation du code
+## Configuration et diagnostic
 
-Plan général : [`src/README.md`](src/README.md). Chaque fonctionnalité a son propre README.
+Le fichier [.env.example](.env.example) décrit les variables attendues. `FRONT_ORIGIN` correspond à l’adresse exacte affichée dans le navigateur, protocole et port compris. Avec Vite, l’adresse est `http://localhost:5173`. Avec la version compilée, elle est `http://localhost:3000`. La clé `SESSION_SECRET` sert à signer les cookies. La changer invalide les cookies existants.
 
-| Script | Rôle |
-|---|---|
-| `scripts/creer-compte-api.js` | voir `npm run compte-api` |
-| `scripts/creer-comptes-demo.js` | voir `npm run comptes-demo` |
-| `scripts/askHidden.js` | demande un mot de passe sans l'afficher |
+`GET /api/health` vérifie la disponibilité de MySQL et renvoie 503 en cas d’indisponibilité. Les erreurs destinées à l’interface comportent un code et un message, ainsi que des précisions éventuelles sur les champs à corriger.
 
-## Routes
+Le dossier local `logs/` contient les fichiers journaliers d’erreurs et d’actions administratives. La purge des journaux de plus de six mois s’exécute au démarrage. Les fichiers de configuration locaux et les journaux sont exclus de Git.
 
-| Méthode | Adresse | Accès | Réponse |
-|---|---|---|---|
-| GET | `/api/health` | public | 200 si l'API et la base répondent, 503 sinon |
-
-## Erreurs
-
-Toutes les erreurs ont la même forme :
-
-```json
-{ "error": { "code": "NOT_FOUND", "message": "Cette adresse n’existe pas." } }
-```
-
-`code` sert au front pour reconnaître l'erreur, `message` est affichable à l'utilisateur.
-
-| Statut | Code | Quand |
-|---|---|---|
-| 400 | `INVALID_JSON`, `BAD_REQUEST` | requête incorrecte |
-| 403 | `FORBIDDEN_ORIGIN` | requête envoyée par un autre site que `FRONT_ORIGIN` |
-| 404 | `NOT_FOUND` | adresse inconnue |
-| 413 | `TOO_LARGE` | données trop volumineuses |
-| 500 | `INTERNAL_ERROR` | erreur imprévue, le détail est dans `logs/` |
-| 503 | `DATABASE_UNAVAILABLE` | MySQL ne répond pas |
-
-## Journal
-
-`logs/erreurs-AAAA-MM-JJ.log` et `logs/admin-AAAA-MM-JJ.log`, une ligne JSON par événement, exclus de Git.
-Les comptes sont notés par leur id, jamais par leur e-mail (NF05). Les champs sensibles sont masqués.
+[Structure du serveur](src/README.md) · [Recette](../docs/Recette.md)

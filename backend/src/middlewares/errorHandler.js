@@ -29,5 +29,6 @@ export function errorHandler(error, req, res, next) {
     logError(error, { method: req.method, path: req.originalUrl.split('?')[0] });
     httpError = new HttpError(500, 'INTERNAL_ERROR', 'Une erreur est survenue. Réessayez plus tard.');
   }
-  res.status(httpError.status).json({ error: { code: httpError.code, message: httpError.message } });
+  const { status, code, message, details } = httpError;
+  res.status(status).json({ error: { code, message, details } });
 }

@@ -5,7 +5,7 @@
 -- 13 tables. Moteur InnoDB, jeu de caractères utf8mb4.
 -- ============================================================================
 
-DROP DATABASE IF EXISTS gsb;
+-- Première installation uniquement. Conserver toute base existante et utiliser les migrations pour la mettre à jour.
 CREATE DATABASE gsb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE gsb;
 

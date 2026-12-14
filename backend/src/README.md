@@ -6,13 +6,10 @@ Ce qui sert à plusieurs fonctionnalités est rangé à côté (`middlewares/`, 
 | Dossier | Contenu |
 |---|---|
 | `features/health/` | vérifie que l'API et la base répondent |
-| `features/auth/` *(phase 3)* | connexion, déconnexion, session, mot de passe |
-| `features/account/` *(phase 3)* | mon compte : le profil |
-| `features/catalogue/` *(phase 4)* | catégories, recherche, fiches produit |
-| `features/cart/` *(phase 5)* | le panier |
-| `features/orders/` *(phase 6)* | les commandes et le paiement simulé |
-| `features/admin/` *(phases 7 à 9)* | comptes, catalogue, stock, commandes |
-| `features/supplier/` *(phase 10)* | les produits du fournisseur |
+| [features/auth](features/auth/README.md) | connexion, déconnexion, session, mot de passe et profil |
+| [features/users](features/users/README.md) | gestion des comptes par l’administrateur |
+| [features/catalogue](features/catalogue/README.md) | catégories, recherche, photos, stock, espace fournisseur et validation |
+| [features/orders](features/orders/README.md) | panier, commandes, paiement simulé, annulation et suivi de livraison |
 | `middlewares/` | origine autorisée (`checkOrigin.js`), adresse inconnue (`notFound.js`), erreurs en JSON (`errorHandler.js`) |
 | `config/` | `.env` (`env.js`), connexion MySQL (`database.js`), journal (`logger.js`) |
 | `errors/` | les erreurs prévues : statut, code, message (`HttpError.js`) |

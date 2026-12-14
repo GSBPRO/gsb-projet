@@ -153,6 +153,7 @@ async function main() {
   const rootPassword = await askHidden('Mot de passe root MySQL : ');
   const connection = await mysql.createConnection({
     host: '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3306),
     user: 'root',
     password: rootPassword,
     database: 'gsb',

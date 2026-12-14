@@ -1,6 +1,6 @@
 // Seul fichier qui lit process.env : le reste du code utilise cet objet.
 const REQUIRED_VARIABLES = [
-  'HOST', 'PORT', 'FRONT_ORIGIN',
+  'HOST', 'PORT', 'FRONT_ORIGIN', 'SESSION_SECRET',
   'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD',
 ];
 
@@ -33,10 +33,14 @@ function readOrigin(name) {
 
 function loadEnv() {
   checkRequiredVariables();
+  if (process.env.SESSION_SECRET.trim().length < 32) {
+    throw new Error('SESSION_SECRET doit contenir au moins 32 caractères aléatoires.');
+  }
   return {
     host: process.env.HOST,
     port: readPort('PORT'),
     frontOrigin: readOrigin('FRONT_ORIGIN'),
+    sessionSecret: process.env.SESSION_SECRET,
     database: {
       host: process.env.DB_HOST,
       port: readPort('DB_PORT'),

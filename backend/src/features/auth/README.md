@@ -1,0 +1,26 @@
+# Connexion et profil
+
+L’API utilise `express-session` et la table `SESSION_UTILISATEUR` de la migration `002_sessions.sql`. La variable `SESSION_SECRET` signe le cookie. Générer sa valeur selon `backend/.env.example`.
+
+| Fichier | Responsabilité |
+|---|---|
+| `authRoutes.js` | Routes, limitation des tentatives et montage de la gestion des comptes |
+| `authController.js` | Entrées HTTP, renouvellement de session et réponses JSON |
+| `authService.js` | Vérification bcrypt, changement obligatoire du mot de passe, profil |
+| `authRepository.js` | Lecture des profils, modification du mot de passe et révocation |
+| `session.js` | Cookie HttpOnly et SameSite Strict valable huit heures, stockage MySQL de la session |
+| `validators.js` | Champs autorisés et formats des profils, comptes et mots de passe |
+| `../../middlewares/auth.js` | Lecture du compte actif et contrôles du rôle et du mot de passe provisoire |
+
+| Méthode et route | Accès et données |
+|---|---|
+| `POST /api/auth/login` | `email`, `password`. Renvoie le profil et initialise la session. |
+| `GET /api/auth/session` | Renvoie `{ user }` au démarrage du front, avec `user` à `null` en l’absence de session. |
+| `GET /api/auth/me` | Session valide. Renvoie aussi le profil pendant la première connexion. |
+| `PUT /api/auth/password` | Session valide. Exige `currentPassword` et `newPassword`. Ferme les autres sessions. |
+| `POST /api/auth/logout` | Ferme la session et expire le cookie. |
+| `GET /api/auth/session` | Session du navigateur ou `{ "user": null }` avant connexion. |
+| `GET /api/me` | Compte actif ayant remplacé son mot de passe initial. |
+| `PUT /api/me` | Même accès. Seuls `phone` et, pour les professionnels, `profession` peuvent changer. |
+
+Le changement du mot de passe, la désactivation du compte ou le changement de rôle révoquent les sessions existantes. La version du compte empêche une connexion déjà en cours de rétablir les anciens droits. Les sessions expirées sont ignorées à la lecture et purgées à la prochaine ouverture de session.

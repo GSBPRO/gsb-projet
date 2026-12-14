@@ -1,5 +1,4 @@
--- Données de démonstration GSB. Fichier écrit par generer-seed.mjs : ne pas le modifier à la main.
--- À lancer une seule fois, après schema.sql et migrations/001_ajustements.sql.
+-- Données de démonstration GSB, à charger une fois après le schéma et les migrations.
 -- Laboratoires, prix et stocks sont fictifs. Les comptes sont créés à part (mots de passe hachés, NF01).
 SET NAMES utf8mb4;
 USE gsb;

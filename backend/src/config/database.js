@@ -15,6 +15,27 @@ export const pool = mysql.createPool({
   allowPublicKeyRetrieval: env.database.host === '127.0.0.1',
 });
 
+// Toutes les opérations d'une transaction doivent utiliser la même connexion du pool.
+export async function transaction(work) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await work(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch (rollbackError) {
+      connection.destroy();
+      logError(rollbackError, { event: 'ROLLBACK_IMPOSSIBLE' });
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
 // Renvoie vrai ou faux : le détail de l'erreur reste dans le journal du serveur (NF11).
 export async function isDatabaseAvailable() {
   try {
