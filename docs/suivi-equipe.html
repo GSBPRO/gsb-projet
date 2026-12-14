@@ -1,65 +1,79 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suivi équipe GSB</title>
-<style>
-  :root { --bg:#f7f6f2; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdad2; --ok:#2e7d4f; --todo:#b26a00; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161614; --fg:#ecebe6; --muted:#9a998f; --line:#34332e; --ok:#5fbf85; --todo:#e0a040; }
-  }
-  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
-  h1 { font-size:1.4rem; margin:0 0 4px; }
-  p.note { color:var(--muted); margin:0 0 16px; font-size:.9rem; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  .ok { color:var(--ok); font-weight:600; }
-  .todo { color:var(--todo); font-weight:600; }
-  code { font-size:.9em; }
-  @media (max-width:600px) {
-    table, thead, tbody, tr, td { display:block; }
-    thead { display:none; }
-    tr { border-bottom:1px solid var(--line); padding:8px 0; }
-    td { border:0; padding:2px 0; }
-    td::before { content:attr(data-label) " : "; color:var(--muted); font-size:.85rem; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GSB · Suivi des trois lots</title>
+  <style>
+    :root { color-scheme: light dark; --paper: #fafbf9; --ink: #172f39; --accent: #006755; --line: #c6d5d3; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #10232b; --ink: #ebf3f5; --accent: #88e5cd; --line: #3e575e; }
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 68rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; }
+    p { max-width: 74ch; }
+    .date { color: var(--accent); font-weight: 650; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    table { width: 100%; margin: 2rem 0; border-collapse: collapse; }
+    th, td { padding: .9rem .65rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th { font-size: .9rem; color: var(--accent); }
+    tbody th { width: 20%; }
+    td:nth-child(2) { width: 22%; }
+    td:nth-child(3) { width: 20%; }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+    @media (max-width: 45rem) {
+      table, tbody, tr, td, tbody th { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tr { padding: 1rem 0; border-top: 1px solid var(--line); }
+      tbody th, td, td:nth-child(2), td:nth-child(3) { width: auto; padding: .25rem 0; border: 0; }
+      tbody th { font-size: 1.2rem; }
+      td:last-child::before { content: "À vérifier · "; font-weight: 600; }
+    }
+  </style>
 </head>
 <body>
-<h1>Suivi du code — équipe GSB</h1>
-<p>Instantané d’octobre 2026. Voir le <a href="Planning.md">planning de livraison de décembre</a> et les <a href="Recette.md">résultats de recette</a>.</p>
-<p class="note">Chaque membre pousse son code dans son propre dossier de la branche à son prénom. Pour mettre à jour : modifiez la liste <code>MEMBRES</code> ci-dessous, puis committez.</p>
-
-<table>
-  <thead>
-    <tr><th>Membre</th><th>Dossier de code</th><th>Branche</th><th>Statut</th><th>Dernière mise à jour</th></tr>
-  </thead>
-  <tbody id="corps"></tbody>
-</table>
-
-<script>
-  // Modifier ici : un objet par membre.
-  // statut : "fait" (code poussé) ou "en cours" (pas encore poussé).
-  const MEMBRES = [
-    { nom: "Rezki", dossier: "frontend/src", branche: "rezki", statut: "en cours", maj: "2026-10-28" },
-    { nom: "Rayan", dossier: "frontend/src", branche: "rayan", statut: "en cours", maj: "2026-10-28" },
-    { nom: "Kelian", dossier: "frontend/src", branche: "kelian", statut: "en cours", maj: "2026-10-28" }
-  ];
-
-  const corps = document.getElementById("corps");
-  for (const m of MEMBRES) {
-    const ok = m.statut === "fait";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td data-label="Membre">${m.nom}</td>
-      <td data-label="Dossier"><code>${m.dossier}</code></td>
-      <td data-label="Branche"><code>${m.branche}</code></td>
-      <td data-label="Statut" class="${ok ? "ok" : "todo"}">${ok ? "✔ fait" : "● en cours"}</td>
-      <td data-label="Mise à jour">${m.maj}</td>`;
-    corps.appendChild(tr);
-  }
-</script>
+<main>
+  <p class="date">GSB · BTS SIO SLAM · <time datetime="2026-12-14">14 décembre 2026</time></p>
+  <h1>Suivi des trois lots</h1>
+  <p>Les trois fonctionnalités sont intégrées à la version commune. Chaque membre doit encore refaire son parcours sur le poste de présentation avant la remise du <strong>31 décembre 2026</strong>.</p>
+  <table aria-label="Répartition des tâches et vérifications à refaire">
+    <thead>
+      <tr>
+        <th scope="col">Responsable</th>
+        <th scope="col">Partie et tickets</th>
+        <th scope="col">Code à montrer</th>
+        <th scope="col">À vérifier sur le poste de présentation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Rezki Zouaoui</th>
+        <td>Catalogue<br><a href="https://github.com/GSBPRO/gsb-projet/issues/14">Ticket 14</a> et <a href="https://github.com/GSBPRO/gsb-projet/issues/19">ticket 19</a></td>
+        <td><a href="../frontend/src/features/catalogue/useCatalogueFilters.js">Filtres React</a><br><a href="../backend/src/features/catalogue/catalogueRepository.js">Publication et SQL</a></td>
+        <td>Rechercher une proposition avant et après acceptation. Combiner les filtres et contrôler le prix TTC sur la fiche.</td>
+      </tr>
+      <tr>
+        <th scope="row">Kelian Luye</th>
+        <td>Connexion<br><a href="https://github.com/GSBPRO/gsb-projet/issues/12">Ticket 12</a></td>
+        <td><a href="../frontend/src/features/auth/LoginPage.jsx">Formulaire</a><br><a href="../backend/src/features/auth/authService.js">Authentification</a></td>
+        <td>Essayer un mot de passe provisoire. Vérifier que le catalogue reste bloqué avant son remplacement et après déconnexion.</td>
+      </tr>
+      <tr>
+        <th scope="row">Rayan</th>
+        <td>Panier<br><a href="https://github.com/GSBPRO/gsb-projet/issues/15">Ticket 15</a></td>
+        <td><a href="../frontend/src/features/cart/CartPage.jsx">Page du panier</a><br><a href="../backend/src/features/orders/cartService.js">Gestion du panier</a></td>
+        <td>Modifier une quantité, contrôler les totaux HT, TVA et TTC, puis vérifier que le panier reste intact après un paiement refusé.</td>
+      </tr>
+    </tbody>
+  </table>
+  <nav aria-label="Documents du dossier">
+    <a href="Avenant.md">Avenant au cahier des charges</a>
+    <a href="Planning.md">Planning</a>
+    <a href="Recette.md">Résultats de recette</a>
+    <a href="Soutenance.md">Soutenance</a>
+  </nav>
+</main>
 </body>
 </html>

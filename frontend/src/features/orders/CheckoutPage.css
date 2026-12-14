@@ -104,6 +104,15 @@
   gap: var(--space-2);
 }
 
+.checkout-page__summary li small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.checkout-page__summary li > span:last-child {
+  white-space: nowrap;
+}
+
 .checkout-page__summary dl {
   display: flex;
   flex-direction: column;

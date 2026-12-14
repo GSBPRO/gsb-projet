@@ -6,7 +6,7 @@ import './ProductGrid.css';
 const SKELETON_COUNT = 6;
 
 // Grille des produits, avec les trois états demandés : chargement, erreur et aucun résultat.
-export default function ProductGrid({ status, products, laboratoriesById, categoriesById, onRetry, onResetFilters }) {
+export default function ProductGrid({ status, isCatalogueEmpty, products, laboratoriesById, categoriesById, onRetry, onResetFilters }) {
   if (status === 'loading') {
     return (
       <div className="product-grid" aria-busy="true">
@@ -26,6 +26,10 @@ export default function ProductGrid({ status, products, laboratoriesById, catego
         <Button onClick={onRetry}>Réessayer</Button>
       </div>
     );
+  }
+
+  if (isCatalogueEmpty) {
+    return <p className="product-grid__message">Le catalogue ne contient aucun produit pour le moment.</p>;
   }
 
   if (products.length === 0) {

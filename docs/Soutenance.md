@@ -24,6 +24,16 @@ Préparer trois profils de navigateur distincts pour conserver trois sessions. D
 
 Si le jury demande la première connexion, utiliser le compte `paul.durand@gsb-demo.fr` tant que son mot de passe provisoire est encore actif, ou créer un nouveau professionnel de démonstration depuis **Comptes**.
 
+## Prise de parole de Rezki pendant la publication
+
+> Je m’occupe du catalogue. Je cherche « sels demo » sans accent. Lina ne voit pas encore la nouvelle fiche, car elle attend la décision de l’administrateur. Une fois la fiche acceptée, j’actualise la page et je relance la recherche. Je peux filtrer les produits en stock, ouvrir la fiche et vérifier le prix de 11 € TTC avant de passer au panier.
+
+1. Dans [`CataloguePage.jsx`](../frontend/src/features/catalogue/CataloguePage.jsx), montrer comment la page réunit la recherche, les catégories et les cartes.
+2. Ouvrir [`getCatalogue()`](../frontend/src/features/catalogue/productService.js). Cette fonction demande la liste au serveur avec `GET /api/catalogue`.
+3. Montrer la condition [`PUBLISHED`](../backend/src/features/catalogue/catalogueRepository.js). Le serveur exige une fiche active et acceptée, une catégorie active et un laboratoire actif. C’est pourquoi Lina ne voyait pas encore la proposition.
+4. Dans [`catalogueFilters.js`](../frontend/src/features/catalogue/catalogueFilters.js), montrer comment `normalize` retire les accents. Les filtres se combinent sur la liste reçue. Le tri utilise le prix TTC affiché.
+5. Ouvrir [`ProductPage.jsx`](../frontend/src/features/catalogue/ProductPage.jsx) et montrer les miniatures, le prix et la quantité disponible. Revenir au catalogue. [`useCatalogueFilters.js`](../frontend/src/features/catalogue/useCatalogueFilters.js) conserve les critères dans l’adresse. Terminer en ajoutant deux unités au panier de Rayan.
+
 ## Dix questions possibles du jury
 
 1. **Quel problème résout GSB ?** Une proposition de laboratoire, sa validation, les commandes et les stocks sont suivis dans la même application. Chaque intervenant retrouve les opérations qui le concernent.

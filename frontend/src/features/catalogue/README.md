@@ -16,18 +16,22 @@ Les trois rôles consultent les produits publiés. Seul un professionnel peut co
 | `CatalogueToolbar.jsx` + `.css` | le titre, le nombre de produits, la recherche et le tri |
 | `CategoryChips.jsx` + `.css` | les catégories en pastilles cliquables |
 | `ProductGrid.jsx` + `.css` | la grille, et les états chargement / erreur / aucun résultat |
-| `ProductCard.jsx` + `.css` | la carte d'un produit (prix HT et TTC, stock) ; elle mène à la page du produit |
+| `ProductCard.jsx` + `.css` | la carte d’un produit avec son prix TTC et une indication en cas de rupture |
 | `ProductPage.jsx` + `.css` | la page détail `/catalogue/:id`, miniatures, grande image, disponibilité et prix |
 | `ProductImage.jsx` + `.css` | la photo du produit, ou une image provisoire en attendant |
 | `StockBadge.jsx` + `.css` | « En stock », « Plus que X en stock » ou « Rupture de stock » |
 | `ProductCardSkeleton.jsx` + `.css` | la carte « fantôme » pendant le chargement |
 | `useCatalogue.js` | charge le catalogue et suit son état (chargement, erreur, succès) |
-| `useCatalogueFilters.js` | la logique de la recherche, des filtres et du tri |
+| `catalogueFilters.js` | lecture et écriture des paramètres, recherche, filtres et tri |
+| `useCatalogueFilters.js` | synchronise la sélection avec l’adresse du catalogue |
 | `useTilt.js` | incline une carte vers la souris |
 | `productService.js` | charge le catalogue et les fiches par l’API Express |
 
-La page lit aussi les filtres dans l'adresse : `/catalogue?categorie=2` ou `/catalogue?stock=1`.
-Le menu et la page lisent les données depuis MySQL à chaque ouverture. Les filtres et le tri s’appliquent localement à la liste publiée.
+Le menu ouvre par exemple `/catalogue?categorie=2` ou `/catalogue?stock=1`. On peut combiner la recherche (`q`), la catégorie (`categorie`), le laboratoire (`laboratoire`), la disponibilité (`stock=1`) et le tri (`tri=price-asc`, `price-desc` ou `name`). La fiche reprend ces paramètres pour que le retour par le fil d’Ariane ou le navigateur restaure la sélection. « Effacer les filtres » revient à `/catalogue` et rétablit l’ordre initial.
+
+Le menu et la page chargent les données publiées à chaque ouverture. Les filtres et le tri s’appliquent localement. Le tri par prix utilise le TTC affiché sur les cartes, y compris si les taux de TVA diffèrent.
+
+Depuis `frontend/`, lancer `node --test test/catalogueFilters.test.js` pour vérifier la recherche, le tri, les paramètres du menu et la réinitialisation.
 
 Le serveur calcule le prix TTC et `src/utils/price.js` assure l’affichage en euros.
 

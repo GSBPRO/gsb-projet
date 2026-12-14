@@ -14,6 +14,10 @@ Pour chaque étape, on suit la méthode FRYDAY : ce qu'on fait et pourquoi → l
 
 ---
 
+## Vérification de la livraison
+
+Les tests MySQL vérifient également le changement de laboratoire entre la lecture du panier et le paiement. Le serveur compare le récapitulatif avec les données actuelles et demande une nouvelle validation si elles ont changé. Le [rapport de recette](Recette.md) distingue les contrôles exécutés sur le poste de développement des vérifications collectives à organiser.
+
 ## État historique du 30 novembre 2026
 
 **2 phases sur 12 sont terminées et testées. Reprendre à l'étape 3.1.**

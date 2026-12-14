@@ -1,5 +1,4 @@
-import { useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useMemo } from 'react';
 import CatalogueBanner from './CatalogueBanner.jsx';
 import CatalogueFilters from './CatalogueFilters.jsx';
 import CatalogueToolbar from './CatalogueToolbar.jsx';
@@ -25,15 +24,6 @@ export default function CataloguePage() {
     laboratories,
   );
 
-  // Filtres reçus dans l'adresse, depuis le menu du catalogue : /catalogue?categorie=2 ou ?stock=1.
-  // On ne fait pas confiance à l'adresse : une valeur invalide est simplement ignorée.
-  const [searchParams] = useSearchParams();
-  useEffect(() => {
-    const categoryId = Number(searchParams.get('categorie'));
-    setFilter('categoryId', Number.isInteger(categoryId) && categoryId > 0 ? categoryId : null);
-    setFilter('inStockOnly', searchParams.get('stock') === '1');
-  }, [searchParams, setFilter]);
-
   // Accès rapide à un laboratoire par son numéro (pour afficher son nom sur chaque carte).
   const laboratoriesById = useMemo(() => new Map(laboratories.map((lab) => [lab.id, lab])), [laboratories]);
 
@@ -55,7 +45,7 @@ export default function CataloguePage() {
         <div className="catalogue-page__main">
           <CatalogueToolbar
             resultCount={visibleProducts.length}
-            isLoading={status === 'loading'}
+            status={status}
             search={filters.search}
             sort={filters.sort}
             onChange={setFilter}
@@ -67,6 +57,7 @@ export default function CataloguePage() {
           />
           <ProductGrid
             status={status}
+            isCatalogueEmpty={products.length === 0}
             products={visibleProducts}
             laboratoriesById={laboratoriesById}
             categoriesById={categoriesById}

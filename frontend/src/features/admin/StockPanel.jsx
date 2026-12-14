@@ -7,7 +7,7 @@ import { formatDateTime } from '../../utils/date.js';
 import { adjustStock, listStockMovements, REASON_MAX } from './adminCatalogueService.js';
 import './AdminPages.css';
 
-// Ajustement du stock avec motif obligatoire (F26) et historique des mouvements (F27).
+// Ajustement du stock avec motif obligatoire et historique des mouvements (F26).
 // product : le produit à jour ; onChanged : recharge la page après un ajustement.
 export default function StockPanel({ product, onChanged }) {
   const [values, setValues] = useState({ delta: '', reason: '' });

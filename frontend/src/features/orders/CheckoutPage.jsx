@@ -103,6 +103,7 @@ export default function CheckoutPage() {
               <li key={line.productId}>
                 <span>
                   {line.quantity} × {line.product.name}
+                  <small>{[line.product.format, line.laboratory?.name].filter(Boolean).join(' · ')}</small>
                 </span>
                 <span>{formatPrice(line.product.priceTtc * line.quantity)}</span>
               </li>

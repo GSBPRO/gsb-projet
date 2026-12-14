@@ -42,7 +42,7 @@ CREATE TABLE UTILISATEUR (
     CONSTRAINT fk_utilisateur_fournisseur
         FOREIGN KEY (id_fournisseur) REFERENCES FOURNISSEUR (id_fournisseur)
         ON DELETE RESTRICT ON UPDATE RESTRICT,
-    -- Fournisseur <=> id_fournisseur renseigné (RG01, contrainte MLD)
+    -- Seuls les comptes Fournisseur sont rattachés à un laboratoire (contrainte du MLD).
     CONSTRAINT ck_utilisateur_fournisseur
         CHECK ((type_compte = 'Fournisseur') = (id_fournisseur IS NOT NULL))
 ) ENGINE = InnoDB;
@@ -108,7 +108,7 @@ CREATE TABLE PRODUIT (
 
 CREATE INDEX idx_produit_categorie ON PRODUIT (id_categorie);
 CREATE INDEX idx_produit_fournisseur ON PRODUIT (id_fournisseur);
-CREATE INDEX idx_produit_nom ON PRODUIT (nom);   -- recherche par nom (F12)
+CREATE INDEX idx_produit_nom ON PRODUIT (nom);   -- recherche par nom (F10)
 
 -- ----------------------------------------------------------------------------
 -- 6. PANIER (un panier persistant par professionnel)
@@ -171,7 +171,7 @@ CREATE INDEX idx_commande_date ON COMMANDE (date_commande);
 
 -- ----------------------------------------------------------------------------
 -- 9. LIGNE_COMMANDE (association Commande <-> Produit)
---    Nom, prix HT, TVA et prix TTC sont figés à la date d'achat (RG08).
+--    Nom, prix HT, TVA et prix TTC sont figés à la date d'achat (F19, RG12).
 -- ----------------------------------------------------------------------------
 CREATE TABLE LIGNE_COMMANDE (
     id_commande       BIGINT UNSIGNED NOT NULL,
@@ -211,7 +211,7 @@ CREATE TABLE HISTORIQUE_STATUT (
 CREATE INDEX idx_historique_commande ON HISTORIQUE_STATUT (id_commande);
 
 -- ----------------------------------------------------------------------------
--- 11. PAIEMENT_SIMULE (extension : aucune transaction réelle, RG18)
+-- 11. PAIEMENT_SIMULE (simulation sans données bancaires réelles, F17 et RG18)
 --     Au plus un paiement par commande.
 -- ----------------------------------------------------------------------------
 CREATE TABLE PAIEMENT_SIMULE (
@@ -246,7 +246,7 @@ CREATE TABLE LIVRAISON_FICTIVE (
 ) ENGINE = InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 13. MOUVEMENT_STOCK (extension : traçabilité du stock simulé, F27)
+-- 13. MOUVEMENT_STOCK (ajustements, commandes et annulations, F26, F34 et F35)
 --     variation positive (entrée) ou négative (sortie).
 -- ----------------------------------------------------------------------------
 CREATE TABLE MOUVEMENT_STOCK (

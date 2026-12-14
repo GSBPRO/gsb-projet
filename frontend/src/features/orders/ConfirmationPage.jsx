@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import ButtonLink from '../../components/ui/ButtonLink.jsx';
 import PageState from '../../components/ui/PageState.jsx';
 import { formatPrice } from '../../utils/price.js';
@@ -10,6 +10,11 @@ import './ConfirmationPage.css';
 export default function ConfirmationPage() {
   const { orderId } = useParams();
   const { status, data: order, reload } = useOrder(orderId);
+
+  // Une ancienne URL de confirmation doit montrer le suivi actuel après une annulation ou une expédition.
+  if (order && (order.status !== 'Validée' || order.deliveryStep !== 'En préparation')) {
+    return <Navigate to={`/commandes/${order.id}`} replace />;
+  }
 
   return (
     <div className="confirmation-page">
@@ -32,7 +37,7 @@ export default function ConfirmationPage() {
                 <dd>{formatPrice(order.totals.ttc)}</dd>
               </div>
             </dl>
-            <p className="muted">Elle sera traitée par notre équipe : suivez son avancement dans « Mes commandes ».</p>
+            <p className="muted">Votre commande est en préparation. Suivez son avancement dans « Mes commandes ».</p>
             <div className="confirmation-page__actions">
               <ButtonLink to={`/commandes/${order.id}`}>Voir ma commande</ButtonLink>
               <ButtonLink to="/catalogue" variant="secondary">

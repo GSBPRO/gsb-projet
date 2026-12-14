@@ -2,6 +2,10 @@
 
 L’interface charge les données de MySQL via [les routes Express](API.md). Le catalogue, le panier, les comptes et les commandes sont partagés selon le rôle et la session. Les 40 produits d’origine conservent leurs cinq visuels chacun. Les comptes se créent avec le [guide d’installation](../README.md). [Résultats de recette](Recette.md)
 
+Les filtres sont conservés dans l’adresse. Ouvrir une fiche, revenir à la liste ou recharger la page conserve les mêmes critères. Les prix sont triés selon le TTC affiché. La fiche distingue le plafond de 99 unités de la quantité disponible en stock.
+
+Le récapitulatif présente le conditionnement et le laboratoire. Si le laboratoire change, une nouvelle validation est nécessaire. Le lien d’une ancienne confirmation ouvre le suivi réel dès que la commande quitte la préparation.
+
 ## Archive du prototype du 16 novembre 2026
 
 Le front tourne sur des **données fictives** (aucun back-end). Lancer : `cd frontend && npm install && npm run dev`, puis http://localhost:5173.

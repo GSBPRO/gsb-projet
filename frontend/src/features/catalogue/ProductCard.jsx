@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { formatPrice } from '../../utils/price.js';
 import ProductImage from './ProductImage.jsx';
 import './ProductCard.css';
@@ -7,6 +7,7 @@ import './ProductCard.css';
 // nom et format, puis une légende (laboratoire, prix). Toute la carte ouvre la page du produit.
 // index : position dans la grille, pour faire apparaître les cartes les unes après les autres.
 export default function ProductCard({ product, laboratory, categoryName, index }) {
+  const { search } = useLocation();
   const isOutOfStock = product.stock === 0;
   // Sans photo d'ambiance, certains produits réutilisent leur photo, très floutée, comme fond coloré au survol.
   const isBlurred = !product.ambiance && product.blurredAmbiance;
@@ -16,7 +17,7 @@ export default function ProductCard({ product, laboratory, categoryName, index }
     <article className="product-card" style={{ '--card-index': Math.min(index, 12) }}>
       {/* Un vrai lien : atteignable au clavier, il porte le nom du produit pour les lecteurs d'écran. */}
       <Link
-        to={`/catalogue/${product.id}`}
+        to={`/catalogue/${product.id}${search}`}
         className={`product-card__button${ambianceSrc ? ' product-card__button--ambiance' : ''}`}
       >
         {/* Photo d'ambiance révélée au survol. Décorative : alt vide, le nom est déjà sur la carte. */}

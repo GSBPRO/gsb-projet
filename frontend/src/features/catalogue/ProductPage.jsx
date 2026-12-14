@@ -1,19 +1,18 @@
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import QuantityStepper from '../../components/ui/QuantityStepper.jsx';
 import { formatPrice, formatVatRate } from '../../utils/price.js';
 import useLoader from '../../utils/useLoader.js';
 import { ROLES } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
+import { MAX_QUANTITY } from '../cart/cartService.js';
 import useCart from '../cart/useCart.js';
 import ProductImage from './ProductImage.jsx';
 import StockBadge from './StockBadge.jsx';
 import { getProduct } from './productService.js';
 import useRotation360 from './useRotation360.js';
 import './ProductPage.css';
-
-const MAX_QUANTITY = 99;
 
 // Vue à 360° : glisser (souris ou doigt) ou flèches du clavier. Montée seulement quand on la choisit,
 // pour ne télécharger les 36 vues qu'à la demande.
@@ -53,6 +52,7 @@ export default function ProductPage() {
 }
 
 function ProductDetail({ productId }) {
+  const catalogueUrl = `/catalogue${useLocation().search}`;
   const { user } = useAuth();
   const canOrder = user.role === ROLES.professional;
   const load = useCallback(() => getProduct(productId), [productId]);
@@ -87,7 +87,7 @@ function ProductDetail({ productId }) {
       <div className="product-page">
         <div className="product-page__message">
           <p>Ce produit n’existe pas ou n’est plus proposé.</p>
-          <Link to="/catalogue">Retour au catalogue</Link>
+          <Link to={catalogueUrl}>Retour au catalogue</Link>
         </div>
       </div>
     );
@@ -130,7 +130,7 @@ function ProductDetail({ productId }) {
   return (
     <div className="product-page">
       <nav className="product-page__crumbs" aria-label="Fil d’Ariane">
-        <Link to="/catalogue">01 / Catalogue</Link>
+        <Link to={catalogueUrl}>01 / Catalogue</Link>
         {category && <Link to={`/catalogue?categorie=${category.id}`}>{category.name}</Link>}
         <span aria-current="page">{product.name}</span>
       </nav>
@@ -207,7 +207,11 @@ function ProductDetail({ productId }) {
                 </div>
                 {!cannotAdd && <p className="product-page__total">Total : {formatPrice(unitTtc * Math.min(quantity, remaining))} TTC</p>}
                 {!isOutOfStock && remaining === 0 && (
-                  <p className="product-page__total">Tout le stock disponible est déjà dans votre panier.</p>
+                  <p className="product-page__total">
+                    {inCart >= MAX_QUANTITY && product.stock > MAX_QUANTITY
+                      ? `La limite de ${MAX_QUANTITY} unités par produit est atteinte dans votre panier.`
+                      : 'Tout le stock disponible est déjà dans votre panier.'}
+                  </p>
                 )}
                 {/* role="status" : le message est lu par les lecteurs d'écran sans déplacer le focus. */}
                 <p className="product-page__confirmation" role="status">

@@ -55,7 +55,7 @@ Chaque modification du panier renvoie le panier actualisé. Pour tester la conse
 }
 ```
 
-Le refus renvoie 409 avec le code `PAYMENT`. Pour valider l’achat, passer `simulateFailure` à `false`. L’interface transmet aussi la valeur `cartVersion` reçue avec le panier pour détecter les changements de prix ou de quantité. Le serveur recalcule les montants et n’accepte aucun champ bancaire.
+Le refus renvoie 409 avec le code `PAYMENT`. Pour valider l’achat, passer `simulateFailure` à `false`. L’interface transmet la valeur `cartVersion` reçue avec le panier. L’empreinte porte sur les produits, quantités, noms, formats, laboratoires, prix HT et taux de TVA. Un changement impose de relire le panier avant de payer (`409 CART_CHANGED`). Le serveur recalcule les montants et n’accepte aucun champ bancaire.
 
 ## Propositions · fournisseur
 

@@ -1,6 +1,20 @@
 # Planning et suivi de la livraison
 
-La remise est fixée au **31 décembre 2026**. Le Gantt reprend les échéances du cahier des charges. La seconde partie distingue le travail visible dans le dépôt et les validations à organiser en équipe.
+La remise est fixée au **31 décembre 2026**. L’[avenant au cahier des charges](Avenant.md) précise la répartition actuelle entre les trois membres du groupe.
+
+## Responsabilités et contrôles à refaire en équipe
+
+| Responsable | Partie | Tickets associés | Vérification sur le poste de présentation |
+|---|---|---|---|
+| Rezki Zouaoui | Catalogue | [14](https://github.com/GSBPRO/gsb-projet/issues/14) et [19](https://github.com/GSBPRO/gsb-projet/issues/19) | Vérifier qu’un produit apparaît après acceptation, puis le retrouver par nom, catégorie et disponibilité. |
+| Kelian Luye | Connexion | [12](https://github.com/GSBPRO/gsb-projet/issues/12) | Vérifier le changement obligatoire du mot de passe et la fermeture de session. |
+| Rayan | Panier | [15](https://github.com/GSBPRO/gsb-projet/issues/15) | Recalculer les totaux après un changement de quantité et vérifier que le panier est conservé après un refus. |
+
+Le [suivi de l’équipe](suivi-equipe.html) donne les liens vers le code de chaque partie. Les tickets indiquent le périmètre des travaux. Leur attribution dans GitHub Projects reste à vérifier avec le groupe.
+
+## Calendrier initial
+
+Le Gantt reprend les échéances des [six jalons GitHub](https://github.com/GSBPRO/gsb-projet/milestones). Les dates réelles d’intégration figurent sous le diagramme.
 
 ```mermaid
 gantt
@@ -20,7 +34,7 @@ gantt
     Remise                          :milestone, remise, 2026-12-31, 0d
 ```
 
-## État constaté le 14 décembre
+## État constaté le 14 décembre 2026
 
 | Travail | Point vérifiable | Tickets |
 |---|---|---|
@@ -35,10 +49,10 @@ gantt
 
 | Échéance | À valider | Dépendance |
 |---|---|---|
-| 18 décembre | Relire les changements, attribuer les tickets dans GitHub Projects et décider des fusions | Branche intégrée et sauvegarde accessibles |
+| 18 décembre | Relire les changements, vérifier les affectations dans GitHub Projects et décider des fusions | Branche intégrée et sauvegarde accessibles |
 | 22 décembre | Réinstaller sur le poste de présentation, vérifier les comptes et les sauvegardes | MySQL 8.4 disponible |
 | 25 décembre | Rejouer les huit scénarios et traiter les retours | Installation et données de démonstration validées |
 | 29 décembre | Répéter la soutenance avec les trois profils, y compris le plan de secours | Recette validée en équipe |
-| 31 décembre | Remettre le dépôt retenu et les documents associés | Relecture finale par les deux membres |
+| 31 décembre | Remettre le dépôt retenu et les documents associés | Relecture finale par les trois membres |
 
-La branche de livraison part de `back/socle-express` qui contient déjà le travail de `back/base-donnees` et de `rezki`. Avant de fusionner la [demande nº 24](https://github.com/GSBPRO/gsb-projet/pull/24), comparer son contenu aux branches retenues. Les états des tickets et les affectations du tableau partagé restent à valider avec l’équipe.
+La livraison `livraison/gsb-bts-2026-12-14` part de la version commune `gsb/finition-bts` au commit `096e9d9`. Elle intègre déjà la base de données. Avant toute fusion de la [demande nº 24](https://github.com/GSBPRO/gsb-projet/pull/24), comparer son contenu avec la branche retenue pour la remise.

@@ -62,7 +62,8 @@
   border-color: var(--color-deep);
 }
 
-@media (min-width: 900px) {
+/* À 900 px, les filtres prennent déjà une colonne à gauche. Le tri reste sous la recherche. */
+@media (min-width: 1024px) {
   .catalogue-toolbar {
     grid-template-columns: 1fr minmax(260px, 360px) 200px;
     align-items: end;

@@ -1,6 +1,22 @@
 # Recette de GSB du 14 décembre 2026
 
-**Les huit scénarios prioritaires du cahier des charges ont été vérifiés** sur une base MySQL de test séparée. Le serveur a été lancé sous Windows avec Node.js 25.9.0 et MySQL 8.4.11. Les essais utilisent exclusivement les données fictives de GSB.
+**Les huit scénarios prioritaires du cahier des charges ont été vérifiés** sur une base MySQL de test séparée. Les essais utilisent exclusivement les données fictives de GSB.
+
+## Contrôle de la livraison du 14 décembre
+
+Une installation neuve sous Windows avec Node.js 24.21.0 et MySQL 8.4.11 a servi pour ce contrôle. Les données de démonstration et les données de test sont dans deux bases séparées. Les résultats d’intégration initiale avec Node.js 25.9.0 sont conservés plus bas.
+
+| Vérification | Résultat observé |
+|---|---|
+| Catalogue dans Chrome | 40 produits, prix dans l’ordre TTC, saisie de « serum » sans accent et sélection du stock. La fiche comporte cinq images. Les critères restent présents après le fil d’Ariane, le bouton Retour et l’actualisation. Une recherche sans résultat puis la réinitialisation rendent les 40 produits. |
+| Largeur de la page | Aucun débordement horizontal du catalogue à 320, 390, 912 et 1 024 pixels. Fiche, paiement et suivi contrôlés à 390 pixels. |
+| Quantité | Avec 99 unités dans le panier et un stock supérieur, la fiche explique que le plafond par article est atteint. |
+| Récapitulatif | Conditionnement et laboratoire visibles. La modification du laboratoire à prix constant interrompt la validation et ne débite aucun article. Après actualisation du panier, la commande passe. |
+| Paiement fictif et suivi | Après un refus simulé, le même panier permet une seconde tentative. Une fois la commande annulée par l’administrateur, son lien de confirmation ouvre le détail actualisé. |
+
+L’export de la base de démonstration a été restauré dans une troisième base isolée. Les sommes de contrôle des 15 tables correspondent. L’état de départ contient 40 produits, 200 images, quatre comptes fictifs et aucune commande. Les comptes, les secrets et la copie SQL locale restent hors de l’archive des sources.
+
+Le [planning](Planning.md) précise les validations restantes, dont la répétition collective sur le poste du jury.
 
 ## Parcours vérifiés
 
@@ -21,6 +37,7 @@ Depuis la racine d’une copie installée, avec une base de recette séparée in
 
 ```powershell
 npm test --prefix backend
+node --test frontend/test/catalogueFilters.test.js
 npm run test:api --prefix backend
 node frontend/scripts/verify-product-galleries.mjs --all
 npm run build --prefix frontend
@@ -29,13 +46,14 @@ npm audit --prefix frontend
 ```
 
 - **13 tests unitaires** réussis sur les formats, les droits du profil, les quantités, les calculs et les transitions. Les suites SQL sont lancées à part.
-- **9 tests d’intégration** réussis dans le décompte de Node, suites et sous-tests inclus. La recette vérifie aussi la conservation d’un panier avant changement de rôle, la révocation d’une session et la double annulation d’une commande.
+- **4 tests du catalogue React** réussis sur les filtres, le tri TTC, les paramètres d’adresse et la remise à zéro.
+- **10 tests d’intégration** réussis dans le décompte de Node, tests parents et sous-tests inclus. La recette vérifie aussi la conservation d’un panier avant changement de rôle, la révocation d’une session et la double annulation d’une commande.
 - **40 galeries** vérifiées avec 200 visuels et 165 miniatures. Compilation Vite réussie. Le module 3D de l’accueil dépasse 500 ko après minification. Il se charge à l’ouverture de l’accueil professionnel.
 - **Deux audits npm** sans vulnérabilité signalée au jour du contrôle.
 
 [Scénarios d’achat](../backend/test/parcours.test.js) · [Scénarios de compte](../backend/test/auth-api.test.js)
 
-## Essais dans le navigateur
+## Essais dans le navigateur lors de l’intégration initiale
 
 Les essais automatisés ont ouvert l’application compilée, rempli les formulaires et suivi les liens. Les tailles correspondent à des fenêtres de navigateur en pixels CSS.
 

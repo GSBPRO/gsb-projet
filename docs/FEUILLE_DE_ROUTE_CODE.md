@@ -1,6 +1,21 @@
 # Feuille de route — développement
 
-> Ce document retrace la construction du prototype. Pour la version intégrée du 14 décembre 2026, suivre le [guide d’installation](../README.md), [l’architecture](Architecture.md) et les [résultats de recette](Recette.md).
+## Livraison du 14 décembre 2026
+
+| État | Travail vérifiable |
+|---|---|
+| Réalisé | Connexion et comptes par rôle, base MySQL, API Express et interface React intégrée |
+| Réalisé | Catalogue, recherche sans accents, filtres conservés au retour d’une fiche, tri selon le TTC affiché, 40 galeries |
+| Réalisé | Panier persistant, récapitulatif avec laboratoire et conditionnement, validation, paiement simulé, historique, annulation et suivi de livraison |
+| Réalisé | Proposition fournisseur, validation, gestion des comptes, catégories et mouvements de stock |
+| Testé localement | [Tests automatisés et vérifications dans le navigateur](Recette.md) |
+| À valider en équipe | Choix de la branche remise, essai sur le poste du jury, répétition à trois et validation des documents |
+
+Voir le [guide d’installation](../README.md), les [responsabilités](Avenant.md), le [planning](Planning.md) et le [déroulé de l’oral](Soutenance.md).
+
+## Archive du plan de développement initial
+
+Les étapes et cases ci-dessous retracent le prototype de novembre. Son stockage local a été remplacé par l’API et MySQL.
 
 Plan étape par étape pour passer de la conception au code. **On commence par le front**, avec des données fictives (mock) : l'interface est testable sans attendre l'API. Le back-end arrive ensuite et remplace les mocks sans toucher aux composants.
 

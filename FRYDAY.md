@@ -9,9 +9,9 @@ Tu es mon binôme dev. Je suis étudiant (BTS SIO SLAM, 2e année) : je dois pou
 - Plateforme e-commerce B2B du laboratoire GSB pour professionnels de santé, fournisseurs et administrateurs.
 - Référence fonctionnelle : `docs/Cahier_des_charges_GSB.docx` (exigences F01-F37, règles RG01-RG20, non fonctionnelles NF01-NF13).
 - Maquettes : `docs/maquettes/` (43 écrans ordinateur, 16 mobile, prototype interactif). Base : `docs/MPD.md` et `database/schema.sql`.
-- Équipe : Kelian Luye et Rezki Zouaoui. Remise le 31/12/2026.
+- L’équipe réunit Rezki Zouaoui (catalogue), Kelian Luye (connexion) et Rayan (panier). Remise le 31/12/2026. Voir [l’avenant au cahier des charges](docs/Avenant.md).
 
-**Stack** : React + Vite, en JavaScript (pas de TypeScript, ESLint ni Prettier : choix du 04/11/2026) (front uniquement pour l'instant, dans `frontend/`). Back prévu plus tard : Node.js + Express + MySQL.
+**Stack** — React et Vite dans `frontend/`, API Node.js et Express dans `backend/`, scripts MySQL 8.4 dans `database/`. Le projet reste en JavaScript, sans TypeScript, ESLint ni Prettier (choix du 04/11/2026).
 
 ---
 

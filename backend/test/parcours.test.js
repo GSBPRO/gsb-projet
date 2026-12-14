@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt';
 import request from 'supertest';
 import sharp from 'sharp';
 
-// Le jeu d'essai utilise un laboratoire et une catégorie du seed. Les comptes,
+// Le jeu d'essai utilise deux laboratoires et une catégorie du seed. Les comptes,
 // le produit et les commandes de chaque exécution sont privés à ce test.
 const enabled = process.env.DB_NAME === 'gsb_test';
 const password = () => 'Gs!9' + randomBytes(10).toString('hex');
@@ -95,7 +95,7 @@ test('Recette GSB sur MySQL', { skip: enabled ? false : 'npm run test:api avec .
   const management = '/api/admin/products/' + id;
   const item = '/api/cart/items/' + id;
   const stock = async () => (await client.get(detail).expect(200)).body.stock;
-  const checkout = () => client.post('/api/orders').send({ address });
+  const checkout = (cartVersion) => client.post('/api/orders').send({ address, cartVersion });
 
   await t.test('Une proposition reste privée avant la décision de l’administrateur', async () => {
     await client.get(detail).expect(404);
@@ -157,5 +157,34 @@ test('Recette GSB sur MySQL', { skip: enabled ? false : 'npm run test:api avec .
       await admin.put('/api/admin/orders/' + second.body.id).send({ status: 'Annulée' }).expect(200);
     }
     assert.equal(await stock(), 2);
+    const { body: cancelled } = await client.get('/api/orders/' + second.body.id).expect(200);
+    assert.equal(cancelled.status, 'Annulée');
+    assert.equal(cancelled.deliveryStep, null);
+    assert.equal(cancelled.trackingNumber, null);
+    assert.equal(cancelled.history.filter(event => event.status === 'Annulée').length, 1);
+  });
+
+  await t.test('Un changement de laboratoire au même prix impose de relire le panier avant paiement', async () => {
+    const { body: before } = await client.post(item).send({ quantity: 1 }).expect(200);
+    assert.equal(before.lines[0].laboratory.id, 1);
+    const { name, format, description, categoryId, priceHt, vatRate, revision } =
+      (await client.get(detail).expect(200)).body;
+    await admin.put(management).send({
+      name, format, description, categoryId, priceHt, vatRate, revision, laboratoryId: 2,
+    }).expect(200);
+
+    const refused = await checkout(before.cartVersion).expect(409);
+    assert.equal(refused.body.error.code, 'CART_CHANGED');
+    assert.equal(await stock(), 2);
+    assert.equal((await client.get('/api/orders').expect(200)).body.length, 2);
+
+    const { body: refreshed } = await client.get('/api/cart').expect(200);
+    assert.deepEqual(refreshed.items, before.items);
+    assert.deepEqual(refreshed.totals, before.totals);
+    assert.equal(refreshed.lines[0].product.format, format);
+    assert.deepEqual(refreshed.lines[0].laboratory, { id: 2, name: 'Laboratoire Nova' });
+    assert.notEqual(refreshed.cartVersion, before.cartVersion);
+    await checkout(refreshed.cartVersion).expect(201);
+    assert.equal(await stock(), 1);
   });
 });

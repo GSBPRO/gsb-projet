@@ -1,15 +1,27 @@
-import { SORT_OPTIONS } from './useCatalogueFilters.js';
+import { useEffect, useState } from 'react';
+import { SORT_OPTIONS } from './catalogueFilters.js';
 import './CatalogueToolbar.css';
 
 // Titre de la liste, nombre de produits, recherche (F10) et tri.
-export default function CatalogueToolbar({ resultCount, isLoading, search, sort, onChange }) {
+export default function CatalogueToolbar({ resultCount, status, search, sort, onChange }) {
+  const plural = resultCount > 1 ? 's' : '';
+  // La saisie doit suivre le curseur immédiatement, même si le routeur met à jour l'adresse plus tard.
+  const [query, setQuery] = useState(search);
+  useEffect(() => setQuery(search), [search]);
+
+  function changeSearch(event) {
+    setQuery(event.target.value);
+    onChange('search', event.target.value);
+  }
+
   return (
     <div className="catalogue-toolbar">
       <div className="catalogue-toolbar__heading">
         <h2 className="catalogue-toolbar__title">Notre catalogue</h2>
         {/* aria-live : les lecteurs d'écran annoncent le nouveau nombre quand on filtre */}
         <p className="catalogue-toolbar__count" aria-live="polite">
-          {isLoading ? 'Chargement des produits…' : `${resultCount} produit${resultCount > 1 ? 's' : ''} disponible${resultCount > 1 ? 's' : ''}`}
+          {status === 'loading' && 'Chargement des produits…'}
+          {status === 'success' && `${resultCount} produit${plural} trouvé${plural}`}
         </p>
       </div>
 
@@ -18,8 +30,8 @@ export default function CatalogueToolbar({ resultCount, isLoading, search, sort,
         <SearchIcon />
         <input
           type="search"
-          value={search}
-          onChange={(event) => onChange('search', event.target.value)}
+          value={query}
+          onChange={changeSearch}
           placeholder="Un produit, un laboratoire…"
         />
       </label>

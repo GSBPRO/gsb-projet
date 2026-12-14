@@ -8,7 +8,7 @@ Réservé au rôle **Administrateur** (`ProtectedRoute roles=…` dans `App.jsx`
 | `AdminOrdersPage.jsx` | `/admin/commandes` : toutes les commandes, filtre, changement de statut et de livraison (F24, F25, F36) |
 | `AdminProductsPage.jsx` | `/admin/produits` : tous les produits avec leur stock, activer / désactiver, supprimer sans historique (F23, F27, F33) |
 | `AdminProductFormPage.jsx` | `/admin/produits/nouveau` et `/admin/produits/:id` : création et modification (réutilise `catalogue/ProductForm`) |
-| `StockPanel.jsx` | ajustement du stock avec motif et historique des mouvements (F26, F27) |
+| `StockPanel.jsx` | ajustement du stock avec motif et historique des mouvements (F26) |
 | `AdminValidationPage.jsx` | `/admin/validation` : accepter ou refuser (avec motif) les produits proposés par les fournisseurs (F31) |
 | `AdminCategoriesPage.jsx` | `/admin/categories` : ajouter, renommer, désactiver (F22) |
 | `AdminAccountsPage.jsx` + `UserForm.jsx` | `/admin/comptes` : créer, modifier, activer / désactiver un compte (F01, F21) |

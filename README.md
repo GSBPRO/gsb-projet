@@ -2,15 +2,15 @@
 
 GSB est un projet de BTS SIO SLAM. Un fournisseur propose une fiche produit, un administrateur la valide, puis un professionnel de santé peut commander et suivre sa livraison. La base MySQL conserve les comptes, paniers, commandes et mouvements de stock. Le paiement et la livraison sont simulés.
 
-**Remise le 31 décembre 2026.** La version intégrée se trouve dans `gsb/finition-bts`. La [version du 14 décembre avant intégration](https://github.com/GSBPRO/gsb-projet/tree/sauvegarde/2026-12-14-avant-travaux) reste accessible.
+**Remise le 31 décembre 2026.** Cette livraison complète la version intégrée de `gsb/finition-bts`. La [sauvegarde du code du 30 novembre](https://github.com/GSBPRO/gsb-projet/tree/561e099aec530d5020f38bbcb6c55254e9566804) reste disponible séparément.
 
 ## Installer la démonstration
 
-Sur un poste avec Git, Node.js 24 LTS à jour ou Node.js 25, npm et **MySQL 8.4** démarré localement sur le port 3306. Prévoir un compte MySQL d’installation capable de créer une base et un utilisateur. Les commandes suivantes partent du dossier où installer la copie.
+Prévoir Node.js 24 à jour ou Node.js 25, npm et **MySQL 8.4** démarré localement sur le port 3306. Le script demande le mot de passe du compte MySQL `root` pour créer une base et un utilisateur. Si une base `gsb` existe déjà, consulter d’abord le [guide de mise à jour](database/README.md).
+
+Extraire l’archive de livraison ou ouvrir la copie Git de la branche `livraison/gsb-bts-2026-12-14`. Depuis le dossier contenant ce README, installer les deux parties de l’application et préparer les comptes de démonstration.
 
 ```powershell
-git clone --branch gsb/finition-bts https://github.com/GSBPRO/gsb-projet.git
-Set-Location gsb-projet
 npm ci --prefix frontend
 npm run build --prefix frontend
 Set-Location backend
@@ -37,6 +37,7 @@ En développement, régler `FRONT_ORIGIN=http://localhost:5173` dans `backend/.e
 
 ```powershell
 npm test --prefix backend
+node --test frontend/test/catalogueFilters.test.js
 node frontend/scripts/verify-product-galleries.mjs --all
 npm audit --prefix backend
 npm audit --prefix frontend
@@ -48,10 +49,10 @@ Pour la recette, depuis `backend`, lancer une seule fois `npm run installer -- -
 
 | Besoin | Documents |
 |---|---|
-| Comprendre les besoins | [Cahier des charges](docs/Cahier_des_charges_GSB.docx) · [Maquettes et prototype](docs/maquettes/) |
+| Comprendre les besoins | [Cahier des charges](docs/Cahier_des_charges_GSB.docx) · [Avenant et répartition à trois](docs/Avenant.md) · [Maquettes et prototype](docs/maquettes/) |
 | Expliquer le code | [Architecture et parcours](docs/Architecture.md) · [API](docs/API.md) · [React](frontend/src/README.md) · [Express](backend/src/README.md) |
 | Présenter les données | [MCD, MLD et dictionnaire](docs/Merise.md) · [Modèle Draw.io](docs/GSB_Dictionnaire_de_donnees.drawio) · [MPD](docs/MPD.md) |
-| Suivre le projet | [Gantt et avancement](docs/Planning.md) · [Tickets GitHub](https://github.com/GSBPRO/gsb-projet/issues) |
+| Suivre le projet | [Gantt et avancement](docs/Planning.md) · [Suivi de l’équipe](docs/suivi-equipe.html) · [Tickets GitHub](https://github.com/GSBPRO/gsb-projet/issues) |
 | Vérifier et présenter | [Recette](docs/Recette.md) · [Démonstration et questions du jury](docs/Soutenance.md) · [Données de démonstration](docs/Donnees.md) |
 
 ## Application du 14 décembre

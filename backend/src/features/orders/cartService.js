@@ -26,10 +26,10 @@ export function describeCart(rows) {
     };
   });
 
-  // Le serveur compare cette empreinte à la validation. Un prix modifié
-  // ou un article ajouté dans un autre onglet impose une nouvelle lecture.
+  // Un changement de laboratoire impose de relire le récapitulatif,
+  // même si le nom du produit et son prix restent identiques.
   const snapshot = lines.map(({ product, quantity }) => [
-    product.id, quantity, product.name, product.format, product.priceHt, product.vatRate,
+    product.id, quantity, product.name, product.format, product.laboratoryId, product.priceHt, product.vatRate,
   ]);
   return {
     items: lines.map(({ productId, quantity }) => ({ productId, quantity })),
