@@ -12,12 +12,12 @@ Le front tourne sur des **données fictives** (aucun back-end). Lancer : `cd fro
 
 Comptes de démonstration (un par profil, voir `frontend/src/features/auth/mockUsers.js`) :
 
-| Profil | Email | Mot de passe |
-|---|---|---|
-| Professionnel | lina.martin@gsb-demo.fr | Demo2026! |
-| Professionnel (1re connexion : doit changer son mot de passe) | paul.durand@gsb-demo.fr | Premiere2026! |
-| Fournisseur (Laboratoire Aster) | marc.dubois@aster-demo.fr | Fournisseur2026! |
-| Administrateur | admin@gsb-demo.fr | Admin2026! |
+| Profil | Email |
+|---|---|
+| Professionnel | lina.martin@gsb-demo.fr |
+| Professionnel (1re connexion : doit changer son mot de passe) | paul.durand@gsb-demo.fr |
+| Fournisseur (Laboratoire Aster) | marc.dubois@aster-demo.fr |
+| Administrateur | admin@gsb-demo.fr |
 
 Le détail des étapes prévues est dans [`FEUILLE_DE_ROUTE_CODE.md`](FEUILLE_DE_ROUTE_CODE.md). Le code est rangé par fonctionnalité (`frontend/src/features/…`, voir `frontend/src/README.md`).
 
