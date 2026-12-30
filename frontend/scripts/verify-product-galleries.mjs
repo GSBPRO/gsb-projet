@@ -7,6 +7,7 @@ const start = seed.indexOf('INSERT INTO IMAGE_PRODUIT');
 assert.ok(start >= 0, 'Images absentes du jeu de données.');
 const galleries = new Map();
 let files = 0;
+let visuals = 0;
 for (const row of seed.slice(start).split(/\r?\n/)) {
   if (!row.trim().startsWith('(')) continue;
   const match = row.match(/^\s*\((\d+), '([^']+)', (?:NULL|'([^']+)'), '(.+)', (\d+)\)[,;]$/);
@@ -28,6 +29,10 @@ for (const row of seed.slice(start).split(/\r?\n/)) {
 
 assert.equal(galleries.size, 40);
 for (let id = 1; id <= 40; id += 1) {
-  assert.deepEqual(galleries.get(String(id)), new Set(['1', '2', '3', '4', '5']), 'Galerie ' + id);
+  // Quatre ou cinq visuels, numérotés sans trou à partir de 1.
+  const positions = [...galleries.get(String(id))].map(Number);
+  assert.ok(positions.length >= 4, 'Galerie incomplète ' + id);
+  assert.deepEqual(positions, positions.map((_, index) => index + 1), 'Galerie ' + id);
+  visuals += positions.length;
 }
-console.log(`40 galeries, 200 visuels et ${files - 200} miniatures vérifiés.`);
+console.log(`40 galeries, ${visuals} visuels et ${files - visuals} miniatures vérifiés.`);

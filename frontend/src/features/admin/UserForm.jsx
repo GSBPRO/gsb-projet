@@ -73,7 +73,7 @@ export default function UserForm({ user, laboratories, isSelf, onSaved, onCancel
         {values.role === ROLES.supplier && (
           <SelectField label="Fournisseur" name="supplierId" value={values.supplierId} onChange={handleChange} error={errors.supplierId} placeholder="Choisir…">
             {laboratories.map((laboratory) => (
-              <option key={laboratory.id} value={laboratory.id}>
+              <option key={laboratory.id} value={laboratory.id} disabled={!laboratory.active}>
                 {laboratory.name}
               </option>
             ))}

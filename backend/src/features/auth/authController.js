@@ -2,7 +2,7 @@ import { authenticate, changePassword, changeProfile } from './authService.js';
 import { endSession, startSession } from './session.js';
 
 export async function login(req, res) {
-  const { user, version } = await authenticate(req.body);
+  const { user, version } = await authenticate(req.body); //On vérifie l'email et le mot de passe, puis on récupère l'utilisateur et la version de sa session.
   await startSession(req, user.id, version);
   res.json(user);
 }

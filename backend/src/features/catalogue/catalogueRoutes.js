@@ -13,7 +13,6 @@ catalogueRoutes.get('/catalogue', controller.catalogue);
 catalogueRoutes.get('/catalogue/images/:id', controller.image);
 catalogueRoutes.get('/catalogue/:id', controller.detail);
 
-catalogueRoutes.get('/admin/suppliers', admin, controller.suppliers);
 catalogueRoutes.get('/admin/categories', admin, controller.allCategories);
 catalogueRoutes.post('/admin/categories', admin, controller.saveCategory);
 catalogueRoutes.patch('/admin/categories/:id', admin, controller.saveCategory);
@@ -30,3 +29,5 @@ catalogueRoutes.post('/admin/products/:id/stock', admin, controller.adjustStock)
 catalogueRoutes.get('/supplier/products', supplier, controller.supplierProducts);
 catalogueRoutes.post('/supplier/products', supplier, parseProduct, controller.saveProduct);
 catalogueRoutes.put('/supplier/products/:id', supplier, parseProduct, controller.saveProduct);
+catalogueRoutes.get('/supplier/products/:id/stock', supplier, controller.stockHistory);
+catalogueRoutes.post('/supplier/products/:id/stock', supplier, controller.adjustStock);

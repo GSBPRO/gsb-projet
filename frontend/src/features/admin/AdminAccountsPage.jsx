@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
+import ButtonLink from '../../components/ui/ButtonLink.jsx';
 import DataTable from '../../components/ui/DataTable.jsx';
 import Input from '../../components/ui/Input.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
@@ -58,6 +59,7 @@ export default function AdminAccountsPage() {
   return (
     <div>
       <PageHeader title="Comptes" subtitle="Les professionnels, fournisseurs et administrateurs.">
+        <ButtonLink to="/admin/laboratoires" variant="secondary">Gérer les laboratoires</ButtonLink>
         {!editing && <Button disabled={busy || !data} onClick={() => setEditing('new')}>Créer un compte</Button>}
       </PageHeader>
 
@@ -107,7 +109,7 @@ export default function AdminAccountsPage() {
                     {user.role === ROLES.supplier && <span className="muted"> · {laboratoryName(user.supplierId)}</span>}
                   </td>
                   <td>
-                    <StatusBadge tone={user.active ? 'success' : 'neutral'}>{user.active ? 'Actif' : 'Désactivé'}</StatusBadge>
+                    <StatusBadge tone={user.active ? 'success' : 'neutral'}>{user.active ? 'Actif' : 'Désactivé'}</StatusBadge>{' '}
                     {user.mustChangePassword && <StatusBadge tone="pending">Mot de passe provisoire</StatusBadge>}
                   </td>
                   <td>

@@ -17,7 +17,7 @@ Les corps de requête sont en JSON, limités à 100 Kio, ou en `multipart/form-d
 | `GET /api/auth/me` | Session valide | Profil courant, y compris à la première connexion |
 | `PUT /api/auth/password` | Session valide | `currentPassword`, `newPassword`. Renouvelle la session et révoque les autres |
 | `GET /api/me` | Trois rôles | Profil courant après remplacement du mot de passe provisoire |
-| `PUT /api/me` | Trois rôles | `phone` et, pour le professionnel, `profession`. Renvoie le profil actualisé |
+| `PUT /api/me` | Trois rôles | `phone` et, pour le professionnel, `profession`, `address`, `postalCode` (5 chiffres) et `city`. Renvoie le profil actualisé |
 
 La connexion et le changement de mot de passe disposent chacun d’une limite de dix échecs par adresse IP en quinze minutes. Un nouveau mot de passe exige au moins douze caractères, au plus 72 octets, une majuscule, une minuscule, un chiffre et un caractère spécial.
 
@@ -64,6 +64,8 @@ Le refus renvoie 409 avec le code `PAYMENT`. Pour valider l’achat, passer `sim
 | `GET /api/supplier/products` | Produits du laboratoire connecté, statuts et motifs de refus éventuels |
 | `POST /api/supplier/products` | Fiche avec image et stock initial. Crée une proposition en attente, 201 |
 | `PUT /api/supplier/products/:id` | Fiche du laboratoire. Une modification effective remet le produit en attente |
+| `GET /api/supplier/products/:id/stock` | Historique des mouvements d’un produit du laboratoire |
+| `POST /api/supplier/products/:id/stock` | `delta` entier non nul, `reason` obligatoire, `stockBefore` facultatif. Renvoie le nouveau `stock`, sans nouvelle validation de la fiche |
 
 **Champs des fiches fournisseur et administrateur.** Envoyer `name`, `format`, `description`, `categoryId`, `priceHt` positif à deux décimales au plus et `vatRate` parmi `2.1`, `5.5`, `10`, `20`. Ajouter `stock` à la création et `laboratoryId` pour l’administrateur. À la modification, transmettre la `revision` reçue pour détecter une fiche devenue obsolète. Le champ fichier `image` accepte un JPEG, PNG ou WebP fixe de 3 Mio et 20 mégapixels maximum.
 
@@ -83,7 +85,11 @@ Pour un professionnel, fournir `profession` et `professionalNumber` sous forme d
 
 | Méthode et chemin | Données et résultat |
 |---|---|
-| `GET /api/admin/suppliers` | Laboratoires actifs |
+| `GET /api/admin/suppliers` | Tous les laboratoires, avec leurs coordonnées et leur statut |
+| `POST /api/admin/suppliers` | `name`, `email`, puis `phone` et `address` facultatifs. Renvoie le laboratoire, 201 |
+| `PUT /api/admin/suppliers/:id` | Mêmes champs que la création |
+| `PATCH /api/admin/suppliers/:id/active` | Booléen `active`, 204. La désactivation retire ses produits du catalogue |
+| `DELETE /api/admin/suppliers/:id` | Supprime un laboratoire sans produit ni compte, 204 |
 | `GET /api/admin/categories` | Toutes les catégories |
 | `POST /api/admin/categories` | `name` de 1 à 60 caractères. Renvoie l’identifiant, 201 |
 | `PATCH /api/admin/categories/:id` | `name` ou booléen `active`, ou les deux |
@@ -126,7 +132,7 @@ L’interface lit `error.code` pour choisir l’action à proposer. Le champ fac
 | 403 | `PASSWORD_REQUIRED`, `FORBIDDEN`, `FORBIDDEN_ORIGIN` | Vérifier le mot de passe provisoire, le rôle ou l’origine configurée |
 | 404 | `NOT_FOUND`, `PRODUCT_UNAVAILABLE` | Vérifier l’adresse et la disponibilité de la ressource |
 | 409 | `STALE_PRODUCT`, `STALE_STOCK`, `CART_CHANGED`, `STOCK`, `EMPTY`, `PAYMENT`, `STATUS` | Relire l’état courant avant une nouvelle validation |
-| 409 | `DUPLICATE_ACCOUNT`, `ACCOUNT_HISTORY`, `PRODUCT_USED` | Corriger le doublon ou désactiver la ressource liée à un historique |
+| 409 | `DUPLICATE_ACCOUNT`, `ACCOUNT_HISTORY`, `PRODUCT_USED`, `DUPLICATE_SUPPLIER`, `SUPPLIER_USED` | Corriger le doublon ou désactiver la ressource liée à un historique |
 | 413 | `TOO_LARGE` | Réduire la taille du fichier ou de la requête |
 | 429 | `TOO_MANY_ATTEMPTS` | Attendre avant de réessayer |
 | 500 ou 503 | `INTERNAL_ERROR`, `DATABASE_UNAVAILABLE` | Consulter le journal du serveur et vérifier MySQL |

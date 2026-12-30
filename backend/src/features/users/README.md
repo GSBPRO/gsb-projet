@@ -2,6 +2,19 @@
 
 Toutes les routes exigent le profil Administrateur. Le compte créé doit changer son mot de passe à la première connexion.
 
+## Ordre de lecture : la création d’un compte
+
+Le chemin suivi quand un administrateur crée un compte :
+
+1. `userRoutes.js` : reçoit `POST /api/admin/users`, vérifie la session et le rôle Administrateur, puis appelle `create`.
+2. `userController.js` : `create` transmet la demande au service, puis répond au navigateur.
+3. `userService.js` : `createUser` vérifie les champs avec `../auth/validators.js`, hache le mot de passe provisoire avec bcrypt et ouvre la transaction.
+4. `userRepository.js` : `insertUser` enregistre le compte dans MySQL, puis `insertProfessional` ajoute le profil si c’est un professionnel.
+
+Ces routes sont branchées dans `../auth/authRoutes.js`. La modification, la désactivation et la suppression suivent le même ordre.
+
+## Routes
+
 | Méthode et route | Données et résultat |
 |---|---|
 | `GET /api/admin/users` | Liste des comptes, filtres facultatifs `q`, `role` et `active`. |

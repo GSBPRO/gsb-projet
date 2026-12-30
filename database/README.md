@@ -19,6 +19,7 @@ source schema.sql
 source migrations/001_ajustements.sql
 source migrations/002_sessions.sql
 source migrations/003_catalogue.sql
+source migrations/004_visuels.sql
 source seed.sql
 ```
 
@@ -36,7 +37,7 @@ SHOW COLUMNS FROM IMAGE_PRODUIT LIKE 'contenu_webp';
 SHOW COLUMNS FROM PRODUIT LIKE 'version_fiche';
 ```
 
-Si `version_session` et la table `SESSION_UTILISATEUR` sont absentes, appliquer `source migrations/002_sessions.sql`. Si les colonnes `contenu_webp`, `motif_refus` et `version_fiche` sont absentes, appliquer `source migrations/003_catalogue.sql`. En cas de migration partielle, comparer les colonnes au [modèle physique](../docs/MPD.md) avant de poursuivre. Conserver les produits, comptes et mots de passe existants.
+Si `version_session` et la table `SESSION_UTILISATEUR` sont absentes, appliquer `source migrations/002_sessions.sql`. Si les colonnes `contenu_webp`, `motif_refus` et `version_fiche` sont absentes, appliquer `source migrations/003_catalogue.sql`. Terminer par `source migrations/004_visuels.sql`, qui retire six visuels d’avis clients inventés et peut être relancée sans risque. En cas de migration partielle, comparer les colonnes au [modèle physique](../docs/MPD.md) avant de poursuivre. Conserver les produits, comptes et mots de passe existants.
 
 Ajouter une valeur `SESSION_SECRET` aléatoire dans le fichier local `backend/.env`, suivant `.env.example`. Régler `FRONT_ORIGIN` selon le mode de lancement. Dans `backend`, lancer `npm ci`, puis recompiler le front selon le [guide principal](../README.md).
 

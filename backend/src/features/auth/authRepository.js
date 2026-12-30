@@ -4,7 +4,8 @@ const USER_COLUMNS = `u.id_utilisateur AS id, u.email, u.nom AS lastName, u.pren
   u.telephone AS phone, u.type_compte AS role, u.actif AS active,
   u.doit_changer_mdp AS mustChangePassword, u.id_fournisseur AS supplierId,
   p.id_professionnel AS professionalId, p.type_profession AS profession,
-  p.numero_professionnel AS professionalNumber`;
+  p.numero_professionnel AS professionalNumber,
+  p.adresse AS address, p.code_postal AS postalCode, p.ville AS city`;
 
 const USER_TABLES = `FROM UTILISATEUR u
   LEFT JOIN PROFESSIONNEL_SANTE p ON p.id_utilisateur = u.id_utilisateur`;
@@ -66,13 +67,21 @@ export async function revokeSessions(connection, userId) {
   await connection.execute('DELETE FROM SESSION_UTILISATEUR WHERE id_utilisateur = ?', [userId]);
 }
 
+// Noms de colonnes constants : aucun texte reçu du navigateur n'entre dans la requête.
+const PROFESSIONAL_COLUMNS = {
+  profession: 'type_profession', address: 'adresse', postalCode: 'code_postal', city: 'ville',
+};
+
 export async function updateProfile(connection, userId, fields) {
   if (fields.phone !== undefined) {
     await connection.execute('UPDATE UTILISATEUR SET telephone = ? WHERE id_utilisateur = ?', [fields.phone, userId]);
   }
-  if (fields.profession !== undefined) {
-    await connection.execute('UPDATE PROFESSIONNEL_SANTE SET type_profession = ? WHERE id_utilisateur = ?', [
-      fields.profession, userId,
-    ]);
+  const changed = Object.keys(PROFESSIONAL_COLUMNS).filter((name) => fields[name] !== undefined);
+  if (changed.length) {
+    const assignments = changed.map((name) => PROFESSIONAL_COLUMNS[name] + ' = ?').join(', ');
+    await connection.execute(
+      `UPDATE PROFESSIONNEL_SANTE SET ${assignments} WHERE id_utilisateur = ?`,
+      [...changed.map((name) => fields[name]), userId],
+    );
   }
 }

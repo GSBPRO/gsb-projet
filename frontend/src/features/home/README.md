@@ -2,9 +2,23 @@
 
 Les couches, de l'arrière vers l'avant : `background` → `particles` → `pills` → texte (`HeroContent`).
 
+## Ordre de lecture : l’affichage de l’accueil
+
+L’ordre dans lequel les fichiers s’appellent :
+
+1. `HomePage.jsx` : affiche l’écran de chargement, puis l’accueil.
+2. `HomeVideoBand.jsx` : affiche le bandeau vidéo.
+3. `HomeHero.jsx` : assemble les couches.
+4. `background/`, `particles/` et `pills/` : affichent le décor.
+5. `HeroContent.jsx` : affiche le texte et le bouton.
+6. `molecule/` : charge et affiche la molécule 3D.
+
+## Fichiers
+
 | Fichier ou dossier | Rôle |
 |---|---|
 | `HomePage.jsx` | affiche l'écran de chargement, puis l'accueil avec son apparition |
+| `HomeVideoBand.jsx` + `.css` | le bandeau vidéo en haut de l'accueil |
 | `HomeHero.jsx` + `.css` | assemble les couches sur toute la largeur de l'écran |
 | `HeroContent.jsx` + `.css` | le texte, le bouton et l'emplacement de la molécule 3D |
 | `background/` | le paysage glacé : image (`images/`), zoom, souris (`useMouseParallax`), eau qui ondule (`WaterRipple`) |

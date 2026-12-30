@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readSupplier } from '../src/features/suppliers/supplierValidation.js';
 import { readAccount, readProfile, readId, checkPassword } from '../src/features/auth/validators.js';
 
 const professional = {
@@ -14,6 +15,25 @@ test('Le profil personnel accepte uniquement les champs du rôle', () => {
   assert.deepEqual(readProfile({ phone: '' }, 'Administrateur'), { phone: null });
   assert.throws(() => readProfile({ phone: 'ab' }, 'Professionnel'), { code: 'INVALID_PHONE' });
   assert.throws(() => readProfile({ role: 'Administrateur' }, 'Professionnel'), { code: 'VALIDATION' });
+});
+
+test('L’adresse professionnelle est facultative et réservée au professionnel', () => {
+  const values = { address: ' 1 rue Exemple ', postalCode: '75001', city: 'Paris' };
+  assert.deepEqual(readProfile(values, 'Professionnel'), { address: '1 rue Exemple', postalCode: '75001', city: 'Paris' });
+  assert.deepEqual(readProfile({ postalCode: '' }, 'Professionnel'), { postalCode: null });
+  assert.throws(() => readProfile(values, 'Fournisseur'), { code: 'VALIDATION' });
+  for (const postalCode of ['7500', '75001a', 75001]) {
+    assert.throws(() => readProfile({ postalCode }, 'Professionnel'), { code: 'INVALID_POSTAL_CODE' });
+  }
+});
+
+test('Un laboratoire exige un nom et un e-mail, son statut ne vient pas du formulaire', () => {
+  assert.deepEqual(readSupplier({ name: ' Labo ', email: 'Contact@Labo.test', active: false }), {
+    name: 'Labo', email: 'contact@labo.test', phone: null, address: null,
+  });
+  assert.throws(() => readSupplier({ email: 'contact@labo.test' }), { code: 'VALIDATION' });
+  assert.throws(() => readSupplier({ name: 'Labo', email: 'non' }), { code: 'INVALID_EMAIL' });
+  assert.throws(() => readSupplier(undefined), { code: 'VALIDATION' });
 });
 
 test('Les numéros RPPS et ADELI gardent leurs zéros initiaux', () => {

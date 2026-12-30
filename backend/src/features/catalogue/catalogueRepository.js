@@ -17,11 +17,11 @@ export async function categories(connection, includeInactive = false) {
 
 export async function suppliers(connection, includeInactive = false) {
   const [rows] = await connection.execute(
-    `SELECT id_fournisseur AS id, raison_sociale AS name
+    `SELECT id_fournisseur AS id, raison_sociale AS name, actif AS active
        FROM FOURNISSEUR WHERE actif = 1 OR ? ORDER BY id_fournisseur`,
     [includeInactive],
   );
-  return rows;
+  return rows.map(row => ({ ...row, active: Boolean(row.active) }));
 }
 
 // Les fragments SQL sont constants. Même les termes de recherche restent des paramètres.

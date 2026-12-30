@@ -56,6 +56,38 @@ export default function AccountPage() {
                 error={errors.profession}
               />
             )}
+            {user.role === ROLES.professional && (
+              <>
+                <Input
+                  label="Adresse professionnelle"
+                  name="address"
+                  autoComplete="street-address"
+                  maxLength={255}
+                  value={values.address}
+                  onChange={handleChange}
+                  error={errors.address}
+                />
+                <Input
+                  label="Code postal"
+                  name="postalCode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={5}
+                  value={values.postalCode}
+                  onChange={handleChange}
+                  error={errors.postalCode}
+                />
+                <Input
+                  label="Ville"
+                  name="city"
+                  autoComplete="address-level2"
+                  maxLength={100}
+                  value={values.city}
+                  onChange={handleChange}
+                  error={errors.city}
+                />
+              </>
+            )}
             <Input
               label="Téléphone"
               type="tel"

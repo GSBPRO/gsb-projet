@@ -78,6 +78,12 @@ test('Comptes et révocation des sessions MySQL', { skip: enabled ? false : 'npm
     assert.deepEqual((await client.get('/api/cart').expect(200)).body.items, [{ productId: 5, quantity: 2 }]);
   });
 
+  await t.test('Le professionnel enregistre son adresse, sans pouvoir changer son identité', async () => {
+    await client.put('/api/me').send({ address: '1 rue Exemple', postalCode: '75001', city: 'Paris', lastName: 'Autre' }).expect(200);
+    const { body } = await client.get('/api/me').expect(200);
+    assert.deepEqual([body.address, body.postalCode, body.city, body.lastName], ['1 rue Exemple', '75001', 'Paris', 'Test']);
+  });
+
   // Une réactivation ne doit jamais rouvrir les anciennes sessions.
   await admin.patch(userPath + '/active').send({ active: false }).expect(200);
   await login(otherSession, personal).expect(401);

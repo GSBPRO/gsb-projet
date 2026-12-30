@@ -13,27 +13,55 @@ export function checkPassword(value) {
   }
 }
 
-function requiredText(value, maxLength, label) {
+export function requiredText(value, maxLength, label) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > maxLength) {
     throw new HttpError(400, 'VALIDATION', `${label} est obligatoire et limité à ${maxLength} caractères.`);
   }
   return value.trim();
 }
 
+// Un champ facultatif laissé vide est enregistré à NULL.
+export function optionalText(value, maxLength, label) {
+  if (typeof value !== 'string' || value.trim().length > maxLength) {
+    throw new HttpError(400, 'VALIDATION', `${label} est un texte limité à ${maxLength} caractères.`);
+  }
+  return value.trim() || null;
+}
+
 export function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
 
+export function readEmail(value) {
+  const email = normalizeEmail(value);
+  if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, 'INVALID_EMAIL', 'Saisissez une adresse e-mail valide.');
+  }
+  return email;
+}
+
+export function readPhone(value) {
+  if (typeof value !== 'string' || (value.trim() && !/^[\d .+()-]{6,20}$/.test(value.trim()))) {
+    throw new HttpError(400, 'INVALID_PHONE', 'Le numéro de téléphone est invalide.');
+  }
+  return value.trim() || null;
+}
+
+function readPostalCode(value) {
+  if (typeof value !== 'string' || !/^(?:\d{5})?$/.test(value.trim())) {
+    throw new HttpError(400, 'INVALID_POSTAL_CODE', 'Le code postal comporte 5 chiffres.');
+  }
+  return value.trim() || null;
+}
+
 export function readProfile(input, role) {
   const fields = {};
-  if (input?.phone !== undefined) {
-    if (typeof input.phone !== 'string' || (input.phone.trim() && !/^[\d .+()-]{6,20}$/.test(input.phone.trim()))) {
-      throw new HttpError(400, 'INVALID_PHONE', 'Le numéro de téléphone est invalide.');
-    }
-    fields.phone = input.phone.trim() || null;
-  }
-  if (role === PROFESSIONAL && input?.profession !== undefined) {
-    fields.profession = requiredText(input.profession, 80, 'Le champ profession');
+  if (input?.phone !== undefined) fields.phone = readPhone(input.phone);
+  if (role === PROFESSIONAL) {
+    if (input?.profession !== undefined) fields.profession = requiredText(input.profession, 80, 'Le champ profession');
+    if (input?.address !== undefined) fields.address = optionalText(input.address, 255, 'L’adresse');
+    if (input?.postalCode !== undefined) fields.postalCode = readPostalCode(input.postalCode);
+    if (input?.city !== undefined) fields.city = optionalText(input.city, 100, 'La ville');
   }
   if (!Object.keys(fields).length) {
     throw new HttpError(400, 'VALIDATION', 'Aucun champ modifiable reçu.');
@@ -54,13 +82,8 @@ export function readAccount(input, isNew) {
   if (![ADMIN, PROFESSIONAL, SUPPLIER].includes(role)) {
     throw new HttpError(400, 'INVALID_ROLE', 'Choisissez un profil valide.');
   }
-  const email = normalizeEmail(input.email);
-  if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new HttpError(400, 'INVALID_EMAIL', 'Saisissez une adresse e-mail valide.');
-  }
-
   const account = {
-    email,
+    email: readEmail(input.email),
     firstName: requiredText(input.firstName, 100, 'Le prénom'),
     lastName: requiredText(input.lastName, 100, 'Le nom'),
     role,

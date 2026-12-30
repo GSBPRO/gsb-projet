@@ -29,8 +29,8 @@ flowchart LR
 | Première connexion | `/mot-de-passe` | `ChangePasswordPage` impose le remplacement du mot de passe provisoire |
 | Tous les profils connectés | `/compte`, `/catalogue`, `/catalogue/:productId` | `AccountPage`, `CataloguePage`, `ProductPage` et leurs services |
 | Professionnel | `/accueil`, `/panier`, `/commande`, `/commandes` | `CartProvider`, `CartPage`, `CheckoutPage`, `ConfirmationPage`, `OrdersPage`, `OrderDetailPage` |
-| Fournisseur | `/fournisseur/produits` | `SupplierProductsPage`, `SupplierProductFormPage` et image de la proposition |
-| Administrateur | `/admin/commandes`, `/admin/comptes`, `/admin/produits`, `/admin/categories`, `/admin/validation` | Comptes, produits, catégories, validation des propositions, ajustement de stock, commandes et livraison |
+| Fournisseur | `/fournisseur/produits` | `SupplierProductsPage`, `SupplierProductFormPage` et image de la proposition, ajustement du stock |
+| Administrateur | `/admin/commandes`, `/admin/comptes`, `/admin/laboratoires`, `/admin/produits`, `/admin/categories`, `/admin/validation` | Comptes, laboratoires, produits, catégories, validation des propositions, ajustement de stock, commandes et livraison |
 
 Le contexte d’authentification interroge `GET /api/auth/session` à l’ouverture. Il indique à React quel menu afficher. Le serveur lit l’identité depuis la session et vérifie le rôle, l’état du compte et la propriété des données. Changer d’adresse dans le navigateur ne donne aucun droit supplémentaire.
 

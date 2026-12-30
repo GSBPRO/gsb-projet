@@ -14,6 +14,8 @@ Le [suivi de l’équipe](suivi-equipe.html) donne les liens vers le code de cha
 
 ## Calendrier initial
 
+![Diagramme de Gantt du projet](GSB_Gantt.png)
+
 Le Gantt reprend les échéances des [six jalons GitHub](https://github.com/GSBPRO/gsb-projet/milestones). Les dates réelles d’intégration figurent sous le diagramme.
 
 ```mermaid

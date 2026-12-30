@@ -32,10 +32,6 @@ export async function allCategories(req, res) {
   res.json(await service.listCategories(true));
 }
 
-export async function suppliers(req, res) {
-  res.json(await service.listSuppliers());
-}
-
 export async function adminProducts(req, res) {
   res.json(await service.listProducts({}));
 }
@@ -72,7 +68,7 @@ export async function adjustStock(req, res) {
 }
 
 export async function stockHistory(req, res) {
-  res.json(await service.stockHistory(readId(req.params.id)));
+  res.json(await service.stockHistory(readId(req.params.id), req.user));
 }
 
 export async function saveCategory(req, res) {

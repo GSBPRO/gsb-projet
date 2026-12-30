@@ -44,10 +44,27 @@ export function listSupplierProducts() {
   return api('/supplier/products');
 }
 
+export const REASON_MAX = 150;
+
+// Mêmes opérations pour les deux profils. Le serveur limite le fournisseur à ses propres produits (RG14).
+function productsPath(role) {
+  return role === ROLES.admin ? '/admin/products' : '/supplier/products';
+}
+
+export function adjustStock(product, delta, reason, role) {
+  return api(`${productsPath(role)}/${product.id}/stock`, {
+    method: 'POST', body: { delta, reason, stockBefore: product.stock },
+  });
+}
+
+export function listStockMovements(id, role) {
+  return api(`${productsPath(role)}/${id}/stock`);
+}
+
 // Le serveur détermine le laboratoire du fournisseur à partir de sa session.
 export function saveProduct(productId, values, role) {
   const admin = role === ROLES.admin;
-  const path = admin ? '/admin/products' : '/supplier/products';
+  const path = productsPath(role);
   const body = new FormData();
   for (const key of ['name', 'format', 'description', 'categoryId', 'priceHt', 'vatRate']) {
     body.append(key, values[key]);

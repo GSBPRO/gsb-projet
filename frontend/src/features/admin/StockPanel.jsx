@@ -4,18 +4,21 @@ import DataTable from '../../components/ui/DataTable.jsx';
 import Input from '../../components/ui/Input.jsx';
 import useLoader from '../../utils/useLoader.js';
 import { formatDateTime } from '../../utils/date.js';
-import { adjustStock, listStockMovements, REASON_MAX } from './adminCatalogueService.js';
+import useAuth from '../auth/useAuth.js';
+import { adjustStock, listStockMovements, REASON_MAX } from '../catalogue/productManagementService.js';
 import './AdminPages.css';
 
 // Ajustement du stock avec motif obligatoire et historique des mouvements (F26).
+// Partagé : l'administrateur ajuste tous les produits, le fournisseur seulement les siens.
 // product : le produit à jour ; onChanged : recharge la page après un ajustement.
 export default function StockPanel({ product, onChanged }) {
+  const { role } = useAuth().user;
   const [values, setValues] = useState({ delta: '', reason: '' });
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isSaving, setIsSaving] = useState(false);
 
   // Le tableau de la fin : l'historique est rechargé quand le produit ou son stock change (donc après chaque ajustement).
-  const load = useCallback(() => listStockMovements(product.id), [product.id, product.stock]);
+  const load = useCallback(() => listStockMovements(product.id, role), [product.id, product.stock, role]);
   const { data: movements, status, reload } = useLoader(load);
 
   function handleChange(event) {
@@ -28,7 +31,7 @@ export default function StockPanel({ product, onChanged }) {
     setIsSaving(true);
     setMessage({ type: '', text: '' });
     try {
-      await adjustStock(product, values.delta, values.reason);
+      await adjustStock(product, values.delta, values.reason, role);
       setValues({ delta: '', reason: '' });
       setMessage({ type: 'success', text: 'Stock mis à jour.' });
       await onChanged();

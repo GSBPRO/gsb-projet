@@ -15,13 +15,19 @@ export default function InformationPage() {
       <h2>Informations utilisées</h2>
       <p>
         L’administrateur crée les comptes. Le nom, le prénom, l’adresse électronique, le téléphone
-        et le rôle servent à identifier le compte et ses droits. Un professionnel renseigne sa profession
-        et son identifiant de démonstration. Un fournisseur est associé à son laboratoire.
+        et le rôle servent à identifier le compte et ses droits. Un professionnel renseigne sa profession,
+        son identifiant de démonstration et, s’il le souhaite, une adresse proposée à la livraison. Un fournisseur est associé à son laboratoire.
       </p>
       <p>
         Le professionnel et les administrateurs peuvent consulter ses commandes, dont l’adresse de
         livraison fictive. Le fournisseur gère les fiches de son laboratoire. Le paiement enregistre
         un résultat de simulation. Aucune coordonnée bancaire n’est demandée.
+      </p>
+      <h2>Marques et visuels</h2>
+      <p>
+        Les marques citées appartiennent à leurs propriétaires, sans lien ni partenariat avec ce projet
+        scolaire. Les visuels sont des reconstitutions, en partie générées par IA. Les emballages, prix et
+        stocks sont fictifs et ne constituent pas une information médicale.
       </p>
       <h2>Session et conservation</h2>
       <p>

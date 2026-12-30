@@ -2,6 +2,22 @@
 
 Le serveur Express vérifie la connexion et conserve la session dans MySQL. Un cookie HttpOnly accompagne les requêtes. [Routes et règles de session](../../../../backend/src/features/auth/README.md)
 
+## Ordre de lecture : la connexion
+
+Le chemin suivi quand un utilisateur clique sur « Se connecter » :
+
+1. `LoginPage.jsx` : affiche le formulaire.
+2. `useLoginForm.js` : `handleSubmit` vérifie les champs avec `validators.js`, puis lance la connexion.
+3. `useAuth.js` : donne accès à la fonction `login` du contexte.
+4. `AuthContext.jsx` : `login` appelle le service, puis garde l’utilisateur connecté.
+5. `authService.js` : envoie `POST /api/auth/login` au serveur.
+6. `roles.js` : donne la page d’accueil du profil pour la redirection.
+7. `ProtectedRoute.jsx` : contrôle l’accès à chaque page protégée.
+
+Si le mot de passe est provisoire, la suite est `ChangePasswordPage.jsx`, `PasswordForm.jsx`, puis `usePasswordForm.js`.
+
+## Fichiers
+
 | Fichier | Rôle |
 |---|---|
 | `LoginPage.jsx` + `.css` | l'écran de connexion (formulaire, œil du mot de passe, bouton goutte) |

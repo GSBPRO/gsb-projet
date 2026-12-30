@@ -36,6 +36,7 @@ test('Recette GSB sur MySQL', { skip: enabled ? false : 'npm run test:api avec .
           'DELETE m FROM MOUVEMENT_STOCK m JOIN PRODUIT p USING(id_produit) WHERE p.nom = ?', [productName]);
         await db.execute('DELETE FROM PRODUIT WHERE nom = ?', [productName]);
         await db.query('DELETE FROM UTILISATEUR WHERE email IN (?)', [emails]);
+        await db.execute('DELETE FROM FOURNISSEUR WHERE email_contact = ?', [email('partenaire')]);
       });
     } finally {
       await pool.end();
@@ -81,7 +82,7 @@ test('Recette GSB sur MySQL', { skip: enabled ? false : 'npm run test:api avec .
     await supplier.get('/api/cart').expect(403);
     await client.put('/api/me').send({ phone: '0102030405', role: 'Administrateur' }).expect(200);
     assert.equal((await client.get('/api/me')).body.role, 'Professionnel');
-    await client.get('/api/catalogue/1').expect(200).expect(res => assert.equal(res.body.images.length, 5));
+    await client.get('/api/catalogue/1').expect(200).expect(res => assert.equal(res.body.images.length, 4));
   });
 
   const photo = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#31516b' } })
@@ -106,6 +107,43 @@ test('Recette GSB sur MySQL', { skip: enabled ? false : 'npm run test:api avec .
     await client.get(body.images[0].src).expect('Content-Type', /image\/webp/).expect(200);
     const filtered = await client.get('/api/catalogue').query({ q: tag, stock: 1, categorie: 1 }).expect(200);
     assert.deepEqual(filtered.body.products.map(p => p.id), [id]);
+  });
+
+  await t.test('Le fournisseur ajuste son stock sans nouvelle validation, jamais celui d’un autre laboratoire', async () => {
+    const own = '/api/supplier/products/' + id + '/stock';
+    const { body: catalogue } = await client.get('/api/catalogue').expect(200);
+    const foreign = '/api/supplier/products/' + catalogue.products.find(p => p.laboratoryId !== 1).id + '/stock';
+    await supplier.post(own).send({ delta: 2, reason: 'Livraison', stockBefore: 4 }).expect(200, { stock: 6 });
+    await supplier.post(own).send({ delta: 1, reason: 'Page ancienne', stockBefore: 4 }).expect(409);
+    await supplier.post(own).send({ delta: -7, reason: 'Trop' }).expect(400);
+    await supplier.post(own).send({ delta: -2, reason: 'Retour' }).expect(200, { stock: 4 });
+    assert.equal(await stock(), 4);
+    assert.deepEqual((await supplier.get(own).expect(200)).body.map(m => m.stockAfter), [4, 6]);
+    await supplier.post(foreign).send({ delta: 1, reason: 'Intrusion' }).expect(404);
+    await supplier.get(foreign).expect(404);
+    await client.post(own).send({ delta: 1, reason: 'Intrusion' }).expect(403);
+  });
+
+  await t.test('L’administrateur gère un laboratoire, sa désactivation masque ses produits', async () => {
+    const path = '/api/admin/suppliers';
+    const labo = { name: 'Laboratoire ' + tag, email: email('partenaire'), phone: '', address: '' };
+    await supplier.get(path).expect(403);
+    await supplier.post(path).send(labo).expect(403);
+    const { body: { id: laboId } } = await admin.post(path).send(labo).expect(201);
+    await admin.post(path).send(labo).expect(409);
+    await admin.put(path + '/' + laboId).send({ ...labo, address: '2 rue du Test' }).expect(200);
+    await admin.put(path + '/999999').send({ ...labo, email: email('inconnu') }).expect(404);
+    assert.equal((await admin.get(path).expect(200)).body.find(l => l.id === laboId).address, '2 rue du Test');
+
+    const { name, format, description, categoryId, priceHt, vatRate } = (await client.get(detail).expect(200)).body;
+    const fiche = { name, format, description, categoryId, priceHt, vatRate };
+    await admin.put(management).send({ ...fiche, laboratoryId: laboId }).expect(200);
+    await admin.delete(path + '/' + laboId).expect(409);
+    await admin.patch(path + '/' + laboId + '/active').send({ active: false }).expect(204);
+    await client.get(detail).expect(404);
+    await admin.patch(path + '/' + laboId + '/active').send({ active: true }).expect(204);
+    await admin.put(management).send({ ...fiche, laboratoryId: 1 }).expect(200);
+    await admin.delete(path + '/' + laboId).expect(204);
   });
 
   await client.put(item).send({ quantity: 2 }).expect(200);

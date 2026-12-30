@@ -44,7 +44,7 @@ export default function ProductForm({
         {laboratories && (
           <SelectField label="Fournisseur" name="laboratoryId" value={values.laboratoryId} onChange={handleChange} error={errors.laboratoryId} placeholder="Choisir…">
             {laboratories.map((laboratory) => (
-              <option key={laboratory.id} value={laboratory.id}>
+              <option key={laboratory.id} value={laboratory.id} disabled={!laboratory.active}>
                 {laboratory.name}
               </option>
             ))}

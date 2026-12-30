@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useAuth from '../auth/useAuth.js';
 import useCart from '../cart/useCart.js';
 import { ADDRESS_MAX, ADDRESS_MIN, createOrder } from './orderService.js';
+
+// L'adresse du profil est proposée, le professionnel peut la remplacer pour cette commande.
+function profileAddress({ address, postalCode, city }) {
+  return [address, [postalCode, city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
 
 // Toute la logique de la validation de commande : valeurs, erreurs, envoi, redirection.
 // Il y a deux sortes d'erreurs : celle d'un champ (adresse) et celle de la commande entière (stock, paiement).
 export default function useCheckoutForm() {
   const { cartVersion, orderPlaced, reload } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [values, setValues] = useState({ address: '', simulateFailure: false });
+  const [values, setValues] = useState({ address: profileAddress(user), simulateFailure: false });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [stockIssues, setStockIssues] = useState([]);

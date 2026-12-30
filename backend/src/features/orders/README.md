@@ -2,6 +2,23 @@
 
 Les contrôleurs utilisent le compte authentifié par la session. Le panier et l’historique d’un professionnel sont sélectionnés par son identifiant de profil.
 
+## Ordre de lecture : passer une commande
+
+Le chemin suivi quand un professionnel valide sa commande :
+
+1. `orderRoutes.js` : reçoit `POST /api/orders`, vérifie le rôle Professionnel et appelle `createOrder`.
+2. `orderController.js` : `createOrder` transmet la demande au service, puis répond au navigateur.
+3. `orderService.js` : `createOrder` organise toutes les étapes dans une seule transaction.
+4. `orderRules.js` : `validateCheckout` vérifie l’adresse et les champs reçus.
+5. `cartRepository.js` : verrouille et lit le panier dans MySQL.
+6. `cartService.js` : `describeCart` prépare les lignes du panier et ses totaux.
+7. `price.js` : calcule les prix TTC et les totaux.
+8. `orderRepository.js` : enregistre la commande, le stock, le paiement simulé et la livraison.
+
+Pour le panier seul, l’ordre est plus court : `orderRoutes.js`, `orderController.js`, `cartService.js`, puis `cartRepository.js`.
+
+## Fichiers
+
 | Fichier | Responsabilité |
 |---|---|
 | `orderRoutes.js`, `orderController.js` | Définir les routes, les rôles et les paramètres acceptés |

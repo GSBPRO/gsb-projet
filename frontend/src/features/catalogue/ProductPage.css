@@ -132,7 +132,7 @@
   object-fit: cover;
 }
 
-/* Visuel en plus (ex. avis client) : il remplit tout le carré, bord à bord.
+/* Visuel en plus (ex. comparatif) : il remplit tout le carré, bord à bord.
    object-fit: cover rogne ce qui dépasse si l'image n'est pas carrée. */
 .product-page__stage--fill {
   padding: 0;

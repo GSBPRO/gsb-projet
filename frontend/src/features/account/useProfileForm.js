@@ -3,11 +3,17 @@ import { ROLES } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import { isValidPhone } from '../auth/validators.js';
 
-// Logique du formulaire de profil (F05) : seuls le téléphone et la fonction sont modifiables.
+// Logique du formulaire de profil (F05) : le téléphone pour tous, la profession et l'adresse pour les professionnels.
 export default function useProfileForm() {
   const { user, updateProfile } = useAuth();
   // « ?? '' » : si le champ n'existe pas encore (compte sans téléphone), on met un texte vide pour que le champ reste contrôlé.
-  const [values, setValues] = useState({ phone: user.phone ?? '', profession: user.profession ?? '' });
+  const [values, setValues] = useState({
+    phone: user.phone ?? '',
+    profession: user.profession ?? '',
+    address: user.address ?? '',
+    postalCode: user.postalCode ?? '',
+    city: user.city ?? '',
+  });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,6 +33,7 @@ export default function useProfileForm() {
     const professional = user.role === ROLES.professional;
     if (professional && !values.profession.trim()) found.profession = 'Saisissez votre profession.';
     if (values.profession.trim().length > 80) found.profession = '80 caractères maximum.';
+    if (professional && !/^(?:\d{5})?$/.test(values.postalCode.trim())) found.postalCode = 'Saisissez les 5 chiffres du code postal.';
     setErrors(found);
     if (Object.keys(found).length > 0) return; // au moins une erreur : on n'envoie rien
 

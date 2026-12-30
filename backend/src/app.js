@@ -7,6 +7,7 @@ import { createSessionMiddleware } from './features/auth/session.js';
 import { catalogueRoutes } from './features/catalogue/catalogueRoutes.js';
 import { healthRoutes } from './features/health/healthRoutes.js';
 import { orderRoutes } from './features/orders/orderRoutes.js';
+import { supplierRoutes } from './features/suppliers/supplierRoutes.js';
 import { requireAuth } from './middlewares/auth.js';
 import { checkOrigin } from './middlewares/checkOrigin.js';
 import { errorHandler } from './middlewares/errorHandler.js';
@@ -35,6 +36,7 @@ app.use('/api', (req, res, next) => {
   next();
 }, createSessionMiddleware());
 app.use('/api', authRoutes);
+app.use('/api/admin/suppliers', supplierRoutes);
 app.use('/api', requireAuth, catalogueRoutes, orderRoutes, notFound);
 
 // Une fois le front compilé, npm start suffit pour la démo, y compris si on

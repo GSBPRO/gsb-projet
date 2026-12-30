@@ -3,6 +3,22 @@
 Les produits actifs et validés, avec recherche (F10), catégories (F08), filtres (F11) et tri.
 Les trois rôles consultent les produits publiés. Seul un professionnel peut commander.
 
+## Ordre de lecture : le catalogue
+
+Le chemin suivi quand un utilisateur ouvre le catalogue, puis un produit :
+
+1. `CataloguePage.jsx` : assemble la page.
+2. `useCatalogue.js` : lance le chargement des données.
+3. `productService.js` : demande le catalogue au serveur.
+4. `useCatalogueFilters.js` : lit la sélection dans l’adresse et l’applique avec `catalogueFilters.js`.
+5. `ProductGrid.jsx` : affiche la grille.
+6. `ProductCard.jsx` : affiche chaque produit.
+7. `ProductPage.jsx` : affiche la fiche détaillée.
+
+Pour créer ou modifier un produit, lire `ProductForm.jsx`, `useProductForm.js`, puis `productManagementService.js`.
+
+## Fichiers
+
 | Fichier | Rôle |
 |---|---|
 | `productManagementService.js` | création, modification et liste de tous les produits (utilisé par l'admin et les fournisseurs) |
@@ -38,7 +54,8 @@ Le serveur calcule le prix TTC et `src/utils/price.js` assure l’affichage en e
 Les nouvelles galeries utilisent cinq visuels : présentation sur fond blanc, carte d’informations,
 mise en situation, caractéristiques et tableau de repères. Les grandes images sont en WebP ;
 les miniatures de 240 pixels évitent de télécharger les cinq grandes images pour afficher les boutons.
-Les anciens fichiers sont conservés. Une rotation montrant un ancien emballage n’est pas mélangée à la nouvelle galerie.
+Les galeries des produits 1 à 6 comptent quatre visuels : les avis clients inventés ont été retirés.
+Les autres anciens fichiers sont conservés. Une rotation montrant un ancien emballage n’est pas mélangée à la nouvelle galerie.
 
 Les sources et formats sont documentés dans `docs/visuels-catalogue.json`. Les 165 prompts des
 33 séries intégrées sont conservés dans `docs/visuels/prompts/`, classés par dossier produit.

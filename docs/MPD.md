@@ -1,6 +1,6 @@
 # Modèle Physique de Données (MPD) — GSB
 
-La base de démonstration utilise **MySQL 8.4**, le moteur InnoDB et le jeu de caractères `utf8mb4`. Après les trois migrations, elle contient **14 tables métier et une table de sessions, soit 101 colonnes et 17 clés étrangères**.
+La base de démonstration utilise **MySQL 8.4**, le moteur InnoDB et le jeu de caractères `utf8mb4`. Après les quatre migrations, elle contient **14 tables métier et une table de sessions, soit 101 colonnes et 17 clés étrangères**.
 
 Le [MCD, le MLD et le dictionnaire](Merise.md) décrivent les entités, leurs cardinalités et les attributs de chaque relation. Les trois pages du [modèle éditable Draw.io](GSB_Dictionnaire_de_donnees.drawio) reprennent cette version.
 
@@ -12,6 +12,7 @@ Le [MCD, le MLD et le dictionnaire](Merise.md) décrivent les entités, leurs ca
 | 001 | [Galeries et traçabilité](../database/migrations/001_ajustements.sql) | 14 tables, 93 colonnes |
 | 002 | [Sessions des utilisateurs](../database/migrations/002_sessions.sql) | 15 tables, 98 colonnes |
 | 003 | [Images et suivi des propositions](../database/migrations/003_catalogue.sql) | 15 tables, 101 colonnes |
+| 004 | [Retrait des avis clients inventés](../database/migrations/004_visuels.sql) | Structure inchangée, données seulement |
 
 Le script initial sert à créer une base neuve. Pour une base existante, sauvegarder les données puis appliquer uniquement les migrations manquantes dans l’ordre. [Installation, sauvegarde et restauration](../database/README.md)
 

@@ -18,6 +18,20 @@ L’export de la base de démonstration a été restauré dans une troisième ba
 
 Le [planning](Planning.md) précise les validations restantes, dont la répétition collective sur le poste du jury.
 
+## Compléments du 30 décembre
+
+Contrôle sur une base neuve, avec Node.js 22.23.2, MySQL 8.4 et Chrome à 1 366 et 390 pixels.
+
+| Vérification | Résultat observé |
+|---|---|
+| Laboratoires partenaires | L’administrateur ajoute, modifie, désactive et supprime un laboratoire. Un laboratoire désactivé disparaît du catalogue avec ses produits. La suppression d’un laboratoire utilisé est refusée. |
+| Stock du fournisseur | Le fournisseur ajuste le stock de son produit avec un motif. La fiche reste acceptée. Le produit d’un autre laboratoire est introuvable. |
+| Adresse du professionnel | L’adresse enregistrée dans « Mon compte » est proposée à la validation de la commande. Un code postal incomplet est refusé. |
+| Visuels | Six avis clients inventés retirés. La base contient 194 visuels. |
+| Dépendances | Vite 8.4.6 corrige la vulnérabilité signalée par `npm audit` sur la version 8.3.5. |
+
+Firefox et Edge n’ont pas été relancés à cette date.
+
 ## Parcours vérifiés
 
 | Cas | Manipulation | Résultat observé |
@@ -45,10 +59,10 @@ npm audit --prefix backend
 npm audit --prefix frontend
 ```
 
-- **13 tests unitaires** réussis sur les formats, les droits du profil, les quantités, les calculs et les transitions. Les suites SQL sont lancées à part.
+- **15 tests unitaires** réussis sur les formats, les droits du profil, les laboratoires, les quantités, les calculs et les transitions. Les suites SQL sont lancées à part.
 - **4 tests du catalogue React** réussis sur les filtres, le tri TTC, les paramètres d’adresse et la remise à zéro.
-- **10 tests d’intégration** réussis dans le décompte de Node, tests parents et sous-tests inclus. La recette vérifie aussi la conservation d’un panier avant changement de rôle, la révocation d’une session et la double annulation d’une commande.
-- **40 galeries** vérifiées avec 200 visuels et 165 miniatures. Compilation Vite réussie. Le module 3D de l’accueil dépasse 500 ko après minification. Il se charge à l’ouverture de l’accueil professionnel.
+- **13 tests d’intégration** réussis dans le décompte de Node, tests parents et sous-tests inclus. La recette vérifie aussi la conservation d’un panier avant changement de rôle, la révocation d’une session et la double annulation d’une commande.
+- **40 galeries** vérifiées avec 194 visuels et 165 miniatures. Compilation Vite réussie. Le module 3D de l’accueil dépasse 500 ko après minification. Il se charge à l’ouverture de l’accueil professionnel.
 - **Deux audits npm** sans vulnérabilité signalée au jour du contrôle.
 
 [Scénarios d’achat](../backend/test/parcours.test.js) · [Scénarios de compte](../backend/test/auth-api.test.js)

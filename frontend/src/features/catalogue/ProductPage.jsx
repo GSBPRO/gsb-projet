@@ -165,7 +165,7 @@ function ProductDetail({ productId }) {
             className={`product-page__stage${current.backdrop ? ' product-page__stage--ambiance' : ''}${current.fill ? ' product-page__stage--fill' : ''}`}
           >
             {current.backdrop && <Backdrop src={current.backdrop} blur={current.blur} />}
-            {/* Un visuel en plus (ex. avis client) a son propre alt ; les photos du produit portent son nom. */}
+            {/* Un visuel en plus (ex. comparatif) a son propre alt ; les photos du produit portent son nom. */}
             <img src={current.src} alt={current.fill ? current.label : product.name} />
           </div>
         )}

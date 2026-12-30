@@ -25,10 +25,6 @@ export function listCategories(includeInactive) {
   return db.categories(pool, includeInactive);
 }
 
-export function listSuppliers() {
-  return db.suppliers(pool);
-}
-
 export function listProducts(filters) {
   return transaction(async connection => {
     const products = await db.products(connection, filters);
@@ -59,11 +55,16 @@ export async function image(id, user) {
   return buffer;
 }
 
+// RG14 : un fournisseur n'atteint que les produits de son laboratoire. Les autres lui semblent inexistants.
+async function ownedProduct(connection, id, user) {
+  const [product] = await db.products(connection, { id });
+  if (!product || (user.role === 'Fournisseur' && product.laboratoryId !== user.supplierId)) throw notFound();
+  return product;
+}
+
 async function currentProduct(connection, id, user) {
   if (!await db.lockProduct(connection, id)) throw notFound();
-  const [product] = await db.products(connection, { id });
-  if (user.role === 'Fournisseur' && product.laboratoryId !== user.supplierId) throw notFound();
-  return product;
+  return ownedProduct(connection, id, user);
 }
 
 export async function saveProduct(id, body, file, user) {
@@ -104,23 +105,26 @@ export async function saveProduct(id, body, file, user) {
   return priced(product);
 }
 
-async function adminAction(id, user, action, work) {
+// Le journal ne concerne que les administrateurs. L'auteur d'un mouvement de stock est gardé dans MOUVEMENT_STOCK.
+async function productAction(id, user, action, work) {
   const result = await transaction(async connection => {
     const product = await currentProduct(connection, id, user);
     return work(connection, product);
   });
-  await logAdminAction({ adminId: user.id, targetType: 'PRODUIT', targetId: id, action });
+  if (user.role === 'Administrateur') {
+    await logAdminAction({ adminId: user.id, targetType: 'PRODUIT', targetId: id, action });
+  }
   return result;
 }
 
 export function setActive(id, active, user) {
   if (typeof active !== 'boolean') throw new HttpError(400, 'ACTIVE', 'État du produit invalide.');
-  return adminAction(id, user, active ? 'PRODUIT_ACTIVE' : 'PRODUIT_DESACTIVE',
+  return productAction(id, user, active ? 'PRODUIT_ACTIVE' : 'PRODUIT_DESACTIVE',
     connection => db.setActive(connection, id, active));
 }
 
 export function removeProduct(id, user) {
-  return adminAction(id, user, 'PRODUIT_SUPPRIME', async connection => {
+  return productAction(id, user, 'PRODUIT_SUPPRIME', async connection => {
     try {
       await db.remove(connection, id);
     } catch (error) {
@@ -139,7 +143,7 @@ export function reviewProduct(id, { decision, reason, revision }, user) {
   if (!accept && (!refusal || refusal.length > 200)) {
     throw new HttpError(400, 'REASON', 'Motif de refus obligatoire, 200 caractères maximum.');
   }
-  return adminAction(id, user, accept ? 'PRODUIT_ACCEPTE' : 'PRODUIT_REFUSE', async (connection, product) => {
+  return productAction(id, user, accept ? 'PRODUIT_ACCEPTE' : 'PRODUIT_REFUSE', async (connection, product) => {
     assertVersion(revision, product);
     if (product.validationStatus !== 'En attente') {
       throw new HttpError(409, 'ALREADY_REVIEWED', 'Cette proposition a déjà été examinée.');
@@ -153,7 +157,7 @@ export function adjustStock(id, body, user) {
   const reason = cleanText(body.reason);
   if (!Number.isSafeInteger(delta) || !delta) throw new HttpError(400, 'DELTA', 'Quantité entière non nulle obligatoire.');
   if (!reason || reason.length > 150) throw new HttpError(400, 'REASON', 'Motif obligatoire, 150 caractères maximum.');
-  return adminAction(id, user, 'STOCK_AJUSTE', async (connection, product) => {
+  return productAction(id, user, 'STOCK_AJUSTE', async (connection, product) => {
     if (body.stockBefore !== undefined && numberValue(body.stockBefore) !== product.stock) {
       throw new HttpError(409, 'STALE_STOCK', 'Le stock a changé. Rechargez la fiche avant un nouvel ajustement.');
     }
@@ -166,7 +170,8 @@ export function adjustStock(id, body, user) {
   });
 }
 
-export function stockHistory(id) {
+export async function stockHistory(id, user) {
+  await ownedProduct(pool, id, user);
   return db.stockHistory(id);
 }
 

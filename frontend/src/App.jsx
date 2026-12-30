@@ -5,6 +5,7 @@ import AdminCategoriesPage from './features/admin/AdminCategoriesPage.jsx';
 import AdminOrdersPage from './features/admin/AdminOrdersPage.jsx';
 import AdminProductFormPage from './features/admin/AdminProductFormPage.jsx';
 import AdminProductsPage from './features/admin/AdminProductsPage.jsx';
+import AdminSuppliersPage from './features/admin/AdminSuppliersPage.jsx';
 import AdminValidationPage from './features/admin/AdminValidationPage.jsx';
 import AppLayout from './features/layout/AppLayout.jsx';
 import CartPage from './features/cart/CartPage.jsx';
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="/admin/validation" element={<AdminValidationPage />} />
           <Route path="/admin/categories" element={<AdminCategoriesPage />} />
           <Route path="/admin/comptes" element={<AdminAccountsPage />} />
+          <Route path="/admin/laboratoires" element={<AdminSuppliersPage />} />
         </Route>
 
         {/* Fournisseur */}

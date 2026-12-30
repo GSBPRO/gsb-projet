@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import PageState from '../../components/ui/PageState.jsx';
 import useLoader from '../../utils/useLoader.js';
+import StockPanel from '../admin/StockPanel.jsx';
 import useAuth from '../auth/useAuth.js';
 import ProductForm from '../catalogue/ProductForm.jsx';
 import { listSupplierProducts, saveProduct } from '../catalogue/productManagementService.js';
@@ -35,20 +36,24 @@ export default function SupplierProductFormPage() {
       ) : (
         <p className="muted supplier-note">
           Une modification du nom, de la description, du prix, de la catégorie ou de l’image remet le produit en attente de validation.
+          Le stock se met à jour plus bas, sans nouvelle validation.
         </p>
       )}
       <PageState status={status} isEmpty={status === 'success' && !data.product} emptyText="Produit introuvable." onRetry={reload}>
         {data?.product && (
-          <ProductForm
-            key={productId || 'new'}
-            initial={data.product}
-            categories={data.categories}
-            showStock={isNew}
-            requireImage={isNew}
-            onSubmit={handleSubmit}
-            cancelTo="/fournisseur/produits"
-            submitLabel={isNew ? 'Envoyer la proposition' : 'Enregistrer'}
-          />
+          <>
+            <ProductForm
+              key={productId || 'new'}
+              initial={data.product}
+              categories={data.categories}
+              showStock={isNew}
+              requireImage={isNew}
+              onSubmit={handleSubmit}
+              cancelTo="/fournisseur/produits"
+              submitLabel={isNew ? 'Envoyer la proposition' : 'Enregistrer'}
+            />
+            {!isNew && <StockPanel product={data.product} onChanged={reload} />}
+          </>
         )}
       </PageState>
     </div>

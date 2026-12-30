@@ -2,6 +2,19 @@
 
 Le professionnel se connecte puis consulte ses commandes et leur livraison fictive. L’administrateur suit et modifie les commandes depuis `/admin/commandes`.
 
+## Ordre de lecture : passer une commande
+
+Le chemin suivi quand un professionnel valide sa commande :
+
+1. `CheckoutPage.jsx` : affiche le récapitulatif et le formulaire.
+2. `useCheckoutForm.js` : `handleSubmit` vérifie l’adresse, puis lance la commande.
+3. `orderService.js` : `createOrder` envoie la commande au serveur.
+4. `ConfirmationPage.jsx` : affiche la référence de la commande.
+5. `OrdersPage.jsx` : affiche l’historique, chargé par `useOrders.js`.
+6. `OrderDetailPage.jsx` : affiche une commande et son suivi avec `DeliveryTracking.jsx`.
+
+## Fichiers
+
 | Fichier | Responsabilité |
 |---|---|
 | `orderService.js` | Appeler l’API pour l’achat, l’historique et l’administration des commandes |

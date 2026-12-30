@@ -2,6 +2,20 @@
 
 Ce qui entoure toutes les pages connectées : professionnel, fournisseur et administrateur (chacun voit ses onglets).
 
+## Ordre de lecture : l’affichage d’une page
+
+L’ordre dans lequel les fichiers s’appellent quand une page connectée s’affiche :
+
+1. `AppLayout.jsx` : place l’en-tête, puis la page en cours.
+2. `usePageTransition.js` : anime l’arrivée sur une nouvelle page.
+3. `Header.jsx` : affiche l’en-tête.
+4. `navLinks.js` : donne les onglets du profil connecté.
+5. `useMenuToggle.js` : ouvre et ferme le menu du catalogue.
+6. `SlideTabs.jsx` : affiche les onglets.
+7. `useSlidingCursor.js` : place la gélule sur l’onglet actif.
+
+## Fichiers
+
 | Fichier | Rôle |
 |---|---|
 | `AppLayout.jsx` + `.css` | la mise en page commune aux trois profils : l'en-tête, puis la page en cours |

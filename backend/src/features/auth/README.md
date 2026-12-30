@@ -2,6 +2,20 @@
 
 L’API utilise `express-session` et la table `SESSION_UTILISATEUR` de la migration `002_sessions.sql`. La variable `SESSION_SECRET` signe le cookie. Générer sa valeur selon `backend/.env.example`.
 
+## Ordre de lecture : la connexion
+
+Le chemin suivi par la demande quand un utilisateur clique sur « Se connecter » :
+
+1. `authRoutes.js` : reçoit `POST /api/auth/login`, limite les tentatives et appelle `login`.
+2. `authController.js` : `login` organise les étapes, puis répond au navigateur.
+3. `authService.js` : `authenticate` vérifie l’e-mail et le mot de passe avec bcrypt.
+4. `authRepository.js` : `findCredentials` lit le compte dans MySQL, à la demande du service.
+5. `session.js` : `startSession` crée la session, puis le navigateur reçoit le cookie.
+
+Pour les demandes suivantes, `../../middlewares/auth.js` vérifie la session et le rôle. `validators.js` contrôle les données reçues et sert à plusieurs étapes.
+
+## Fichiers
+
 | Fichier | Responsabilité |
 |---|---|
 | `authRoutes.js` | Routes, limitation des tentatives et montage de la gestion des comptes |
@@ -19,7 +33,6 @@ L’API utilise `express-session` et la table `SESSION_UTILISATEUR` de la migrat
 | `GET /api/auth/me` | Session valide. Renvoie aussi le profil pendant la première connexion. |
 | `PUT /api/auth/password` | Session valide. Exige `currentPassword` et `newPassword`. Ferme les autres sessions. |
 | `POST /api/auth/logout` | Ferme la session et expire le cookie. |
-| `GET /api/auth/session` | Session du navigateur ou `{ "user": null }` avant connexion. |
 | `GET /api/me` | Compte actif ayant remplacé son mot de passe initial. |
 | `PUT /api/me` | Même accès. Seuls `phone` et, pour les professionnels, `profession` peuvent changer. |
 
